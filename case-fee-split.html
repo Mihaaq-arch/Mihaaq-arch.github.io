@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case study — A hospital fee-split that would not sit still</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="case-fee-split.html">Case study</a><a href="tool.html">Portion-tree tool</a></nav>
+<h1>A hospital fee-split that would not sit still</h1>
+<small>Anonymized. The system and its verification belong to the hospital's IT analyst;
+my part is the mapping, the chain audit, and the general pattern below.</small>
+
+<h2>1. The real problem</h2>
+<p>A small private hospital pays its doctors and staff monthly from service revenue.
+The calculation was manual and complicated every month: every medical action had to be
+classified, priced through a percentage scheme, and summed per person — and small
+differences kept appearing between what the data said and what people received.</p>
+
+<h2>2. Where the discrepancy hides</h2>
+<p>Two recurring sources: (a) ordering-doctor fields for lab/radiology that come back
+empty — in the verified month, 94 rows worth a small amount stayed unattributed;
+(b) manual patches that had to be fixed in two places, so one fix could silently
+miss its twin.</p>
+
+<h2>3. The old, irregular structure</h2>
+<p>Classification used to be typed by hand, key by key. Rules lived in several places,
+and exceptions accumulated: some income excluded from allowances, drug returns as
+legitimate negative amounts, and 16 classification questions still open
+(for example, one registration type that fits two categories).</p>
+
+<h2>4. The pattern found</h2>
+<p>Underneath, the whole calculation is one shape:</p>
+<p><strong>Pool</strong> (one total that must be divided completely) →
+<strong>Classification</strong> (each action locked to exactly one category) →
+<strong>Percentage chain</strong> (each category splits through a tree of shares) →
+<strong>Check gate</strong> (the sum of results must equal the pool, difference 0) →
+<strong>Traceability</strong> (every recipient's amount can be walked back up the tree).</p>
+
+<h2>5. The regular form</h2>
+<p>Raw patient recap → long staging table (one row per doctor per action) →
+automatic classification from one decision table (544 keys, rules AT-1 to AT-17) →
+scheme tree → results per category and per doctor → monthly check gate.</p>
+
+<h2>6. Verified proof</h2>
+<p class="num">Verified month: classified total 316,543,540 (local currency);
+doctors' pool 38,080,758.71 across 34 doctors; 32 categories;
+check gate 532 of 532 keys matched — difference 0.</p>
+<p>My audit of the scheme file (22 scheme codes, 120 rows) recomputed every
+effective percentage as the product of its chain. All chains matched, except one
+scheme whose stated effective shares (5.71% / 94.29%) do not equal its written
+relative shares (6% / 94%) — an undocumented adjustment, now visible and askable.</p>
+
+<h2>7. Honest limits</h2>
+<p>One scheme in the file is dead (0% / 0%): its split is taken from a paper lab
+checklist outside the system. In many schemes only 70% of one branch flows onward,
+and the remainder is itemized in only some of them — the audit sample is 22 codes,
+so those remainders may live outside this file. That is a question for the owner,
+not a claimed error.</p>
+
+<h2>8. The horizontal lesson</h2>
+<p>Nothing here is specific to hospitals. Any pool that must be divided —
+sales commissions, revenue shares, owner payouts, team honoraria — has the same
+five parts. If one part is missing or unwritten, that is where your difference hides.</p>
+
+<div class="card">
+<h2>Have a split that does not reconcile?</h2>
+<p>Paid diagnostic — $99, async, 5 business days: the map, the variance list,
+and a rebuild quote. Contact via <a href="https://www.upwork.com">Upwork</a> (Mihaaq)
+or email mihaaq.arch@gmail.com</p>
+</div>
+</body></html>

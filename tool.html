@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portion-tree tool — see how a pool divides</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><a href="index.html">Home</a><a href="case-fee-split.html">Case study</a><a href="tool.html">Portion-tree tool</a></nav>
+<h1>Portion tree</h1>
+<p>One pool, split through branches. Move the sliders — each leaf updates instantly.
+Runs locally in your browser; your numbers are never sent or stored.</p>
+<label>Total pool: <input id="pool" type="number" value="100000" style="width:120px"></label>
+<div id="branches"></div>
+<h2>Leaves</h2>
+<div id="leaves"></div>
+<p class="num" id="check"></p>
+<script>
+const tree=[
+ {name:"Branch A",w:60,leaves:[["A1",70],["A2",30]]},
+ {name:"Branch B",w:25,leaves:[["B1",100]]},
+ {name:"Branch C",w:15,leaves:[["C1",50],["C2",50]]}];
+const B=document.getElementById('branches'),L=document.getElementById('leaves');
+tree.forEach((b,i)=>{
+  const d=document.createElement('div');
+  d.innerHTML=`<label>${b.name} weight: <span id="bw${i}">${b.w}</span></label>
+  <input type="range" min="0" max="100" value="${b.w}" id="bs${i}">`;
+  B.appendChild(d);
+  b.leaves.forEach((lf,j)=>{
+    const e=document.createElement('div');
+    e.innerHTML=`<label>&nbsp;&nbsp;${lf[0]} share of ${b.name}: <span id="lw${i}-${j}">${lf[1]}</span>%</label>
+    <input type="range" min="0" max="100" value="${lf[1]}" id="ls${i}-${j}">`;
+    B.appendChild(e);
+  });
+});
+function render(){
+  const pool=parseFloat(document.getElementById('pool').value)||0;
+  let bw=tree.map((b,i)=>parseFloat(document.getElementById('bs'+i).value));
+  const bsum=bw.reduce((a,c)=>a+c,0)||1;
+  let total=0,out='';
+  tree.forEach((b,i)=>{
+    document.getElementById('bw'+i).textContent=bw[i];
+    const bAmt=pool*bw[i]/bsum;
+    let lw=b.leaves.map((lf,j)=>parseFloat(document.getElementById('ls'+i+'-'+j).value));
+    const lsum=lw.reduce((a,c)=>a+c,0)||1;
+    b.leaves.forEach((lf,j)=>{
+      document.getElementById(`lw${i}-${j}`).textContent=lw[j];
+      const amt=bAmt*lw[j]/lsum; total+=amt;
+      out+=`<div class="leaf"><span>${lf[0]} (${b.name})</span><span>${amt.toFixed(2)} · ${(amt/pool*100||0).toFixed(2)}%</span></div>`;
+    });
+  });
+  L.innerHTML=out;
+  document.getElementById('check').textContent=`Check: sum of leaves ${total.toFixed(2)} — difference from pool ${(total-pool).toFixed(2)}`;
+}
+document.addEventListener('input',render); render();
+</script>
+</body></html>
