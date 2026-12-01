@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Sepak Sawut — satu match kecil (samping)</title>
+<style>body{margin:0;background:#111;color:#eee;font:14px system-ui}canvas{display:block;margin:12px auto;background:#1a2b1a;border:1px solid #444}#info{text-align:center}</style>
+</head>
+<body>
+<canvas id="g" width="640" height="360"></canvas>
+<p id="info">Klik lapangan: A/D gerak, W lompat, S jatuh cepat. Jebolkan jaring kanan sebelum jaring Anda jebol.</p>
+<script>
+// Starter netral-aturan untuk Draf B — tampang samping ala fighter:
+// gravitasi rendah, bola liar, dua stickman, dua jaring berdaya tahan 3.
+// Musuh = stickman yang sama, otaknya aturan tiga keadaan (jaga, kejar, tendang).
+// Aturan main (kartu, stat AGI/INT/STR, trait, bakar jaring, batch match)
+// itu sistem Fangolier — pasang di TODO di bawah, bukan di file ini.
+const cv = document.getElementById('g'), cx = cv.getContext('2d');
+const info = document.getElementById('info');
+const GROUND = 330, GRAV = 0.3, POST_R = 4;
+const B = { x: 320, y: 180, r: 9, vx: 0, vy: 0 };       // bola sabut kelapa
+// Jaring: x = sisi belakang, front = mulut depan, dir = arah masuk bola.
+const NETR = { x: 620, y0: 250, y1: GROUND, hp: 3, latch: false, front: 620 };
+const NETL = { x: 0,   y0: 250, y1: GROUND, hp: 3, latch: false, front: 20 };
+let over = false;
+let skorP = 0, skorE = 0;   // skor = jumlah jaring lawan yang dijebol
+
+function buatPemain(x, warna, hadap) {
+  return { x, y: GROUND, vy: 0, s: 3.2, warna, hadap, kickT: 0, kickX: hadap, kickY: -1 };
+}
+const P = buatPemain(120, '#eee', 1);        // pemain (keyboard / gamepad)
+const E = buatPemain(520, '#f88', -1);       // musuh (bot)
+E.s = 2.8; E.rumah = 540; E.target = E.rumah; E.pikir = 0;
+
+// Jaring jebol = ronde baru: posisi dan daya tahan pulih, skor tetap.
+function resetRonde() {
+  B.x = 320; B.y = 180; B.vx = 0; B.vy = 0;
+  NETR.hp = 3; NETR.latch = false; NETL.hp = 3; NETL.latch = false;
+  P.x = 120; P.y = GROUND; P.vy = 0; E.x = 520; E.y = GROUND; E.vy = 0;
+}
+
+const keys = {};
+addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+function pad() {
+  const ps = navigator.getGamepads ? navigator.getGamepads() : [];
+  return ps && ps[0] ? ps[0] : null;
+}
+
+// Tendangan satu pemain: arah ikut posisi bola terhadap badan.
+// dir = arah serang (+1 ke kanan, -1 ke kiri).
+function tendang(m, dir) {
+  const dx = B.x - m.x, dy = B.y - (m.y - 42), d = Math.hypot(dx, dy) || 1;
+  if (d >= 68) return;
+  m.kickT = 8; m.kickX = dx / d; m.kickY = dy / d;
+  if (B.y < m.y - 58) { B.vy = -12; B.vx = dir * 4; }                           // bola di atas → ke atas
+  else if (B.y > m.y - 19) { B.vy = 9; B.vx = dir * 8; }                        // bola rendah → spike ke bawah
+  else { B.vx = dir * (4.2 + Math.abs(dx / d) * 3.6); B.vy = -11; }             // tengah → melambung
+}
+function gerakBadan(m, ax, jump, drop) {
+  m.x = Math.max(34, Math.min(cv.width - 34, m.x + ax * m.s));
+  if (jump && m.y >= GROUND) m.vy = -8.5;
+  m.vy += GRAV * (drop ? 3 : 1);
+  m.y = Math.min(GROUND, m.y + m.vy);
+  if (m.y >= GROUND) m.vy = 0;
+  if (m.kickT > 0) m.kickT--;
+}
+// Otak musuh: putuskan target tiap 12 frame, selebihnya jalankan.
+function otakMusuh() {
+  if (--E.pikir <= 0) {
+    E.pikir = 12;
+    const bolaDekat = B.x > 360 || (B.x > 240 && B.vx > 1);
+    E.target = bolaDekat ? Math.min(B.x + 24, NETR.front - 40) : E.rumah;
+  }
+  const ax = Math.abs(E.target - E.x) < 3 ? 0 : Math.sign(E.target - E.x);
+  const jump = B.y < E.y - 75 && Math.abs(B.x - E.x) < 60;
+  gerakBadan(E, ax, jump, false);
+}
+function kenaTiang() {
+  const tiangs = [
+    { x: NETR.front, y: NETR.y0 }, { x: NETR.front, y: NETR.y1 },
+    { x: NETL.front, y: NETL.y0 }, { x: NETL.front, y: NETL.y1 }];
+  for (const t of tiangs) {
+    const px = B.x - t.x, py = B.y - t.y, pd = Math.hypot(px, py) || 1;
+    if (pd < B.r + POST_R) {
+      const nx = px / pd, ny = py / pd, dot = B.vx * nx + B.vy * ny;
+      B.x = t.x + nx * (B.r + POST_R); B.y = t.y + ny * (B.r + POST_R);
+      if (dot < 0) { B.vx -= 2 * dot * nx; B.vy -= 2 * dot * ny; B.vx *= 0.92; B.vy *= 0.92; }
+    }
+  }
+}
+// Kena jaring bukan gol: hp berkurang, bola terpantul keluar; hp habis = jebol.
+function kenaJaring(net, dariKiri, nama) {
+  const dalamX = dariKiri ? B.x > net.front : B.x < net.front;
+  const inMouth = dalamX && B.y > net.y0 + POST_R && B.y < net.y1 - POST_R;
+  if (inMouth && !net.latch) {
+    net.latch = true; net.hp--;
+    if (net.hp <= 0) {
+      if (dariKiri) skorP++; else skorE++;
+      info.textContent = 'JARING ' + nama + ' JEBOL — skor Anda ' + skorP + ' : ' + skorE + ' Musuh. Ronde baru!';
+      resetRonde();
+    } else {
+      B.x = net.front + (dariKiri ? -B.r - 1 : B.r + 1);
+      B.vx = (dariKiri ? -1 : 1) * Math.abs(B.vx) * 0.8;
+      info.textContent = 'Kena jaring ' + nama + ' — daya tahannya tersisa ' + net.hp + '.';
+    }
+  }
+  const jauh = dariKiri ? B.x < net.front - 20 : B.x > net.front + 20;
+  if (jauh) net.latch = false;
+}
+function step() {
+  if (over) return;
+  // Masukan pemain: gamepad dulu, WASD menimpa.
+  const g = pad();
+  let ax = 0, jump = false, drop = false;
+  if (g) {
+    ax = g.axes[0] || 0;
+    if (g.buttons[14] && g.buttons[14].pressed) ax = -1;
+    if (g.buttons[15] && g.buttons[15].pressed) ax = 1;
+    jump = !!(g.buttons[0] && g.buttons[0].pressed);
+    drop = (g.axes[1] || 0) > 0.5;
+  }
+  if (keys.a) ax = -1; if (keys.d) ax = 1;
+  if (keys.w) jump = true; if (keys.s) drop = true;
+  gerakBadan(P, ax, jump, drop);
+  otakMusuh();
+  // Bola: gravitasi, pantul tanah/dinding/atas.
+  B.vy += GRAV; B.x += B.vx; B.y += B.vy; B.vx *= 0.997;
+  if (B.y > GROUND - B.r) { B.y = GROUND - B.r; B.vy *= -0.92; B.vx *= 0.97; }
+  if (B.y < B.r) { B.y = B.r; B.vy = Math.abs(B.vy); }
+  if (B.x < B.r) { B.x = B.r; B.vx = Math.abs(B.vx); }
+  if (B.x > cv.width - B.r) { B.x = cv.width - B.r; B.vx = -Math.abs(B.vx); }
+  tendang(P, 1);
+  tendang(E, -1);
+  kenaTiang();
+  // Atap kedua jaring memantul.
+  for (const net of [NETR, NETL]) {
+    const dalamX = B.x > Math.min(net.x, net.front) && B.x < Math.max(net.x, net.front);
+    if (dalamX && B.y < net.y0 && B.y > net.y0 - B.r - 2 && B.vy > 0) B.vy = -Math.abs(B.vy);
+  }
+  kenaJaring(NETR, true, 'KANAN');
+  kenaJaring(NETL, false, 'KIRI');
+  // TODO (Fangolier): kartu, stat, trait, bakar jaring, batch match.
+}
+function gambarJaring(net, dariKiri) {
+  const x = Math.min(net.x, net.front);
+  cx.fillStyle = '#c33'; cx.globalAlpha = 0.35 + 0.65 * (net.hp / 3);
+  cx.fillRect(x, net.y0, 20, net.y1 - net.y0); cx.globalAlpha = 1;
+  for (let i = 0; i < net.hp; i++) cx.fillRect(x + i * 7, net.y0 - 12, 5, 5);
+  cx.fillStyle = '#eee';
+  for (const y of [net.y0, net.y1]) { cx.beginPath(); cx.arc(net.front, y, POST_R, 0, 7); cx.fill(); }
+}
+function gambarStickman(m) {
+  cx.strokeStyle = m.warna; cx.lineWidth = 5; cx.beginPath();
+  cx.moveTo(m.x, m.y - 57); cx.lineTo(m.x, m.y - 29);                          // badan
+  cx.moveTo(m.x, m.y - 51); cx.lineTo(m.x + m.hadap * 16, m.y - 37);          // tangan
+  cx.moveTo(m.x, m.y - 29); cx.lineTo(m.x - m.hadap * 13, m.y);               // kaki tumpu
+  const fx = m.kickT > 0 ? m.x + m.kickX * 38 : m.x + m.hadap * 13;           // kaki penendang
+  const fy = m.kickT > 0 ? m.y - 29 + m.kickY * 38 : m.y;
+  cx.moveTo(m.x, m.y - 29); cx.lineTo(fx, fy);
+  cx.stroke();
+  cx.fillStyle = m.warna; cx.beginPath(); cx.arc(m.x, m.y - 70, 13, 0, 7); cx.fill(); // kepala
+}
+function draw() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = '#2e4a2e'; cx.fillRect(0, GROUND, cv.width, cv.height - GROUND);
+  gambarJaring(NETR, true);
+  gambarJaring(NETL, false);
+  gambarStickman(P);
+  gambarStickman(E);
+  cx.fillStyle = '#eee'; cx.font = 'bold 20px system-ui'; cx.textAlign = 'center';
+  cx.fillText(skorP + ' : ' + skorE, cv.width / 2, 28);
+  cx.font = '11px system-ui'; cx.fillText('ANDA — MUSUH', cv.width / 2, 44);
+  cx.fillStyle = '#d8a35a'; cx.beginPath(); cx.arc(B.x, B.y, B.r, 0, 7); cx.fill();
+}
+(function loop() { step(); draw(); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>
