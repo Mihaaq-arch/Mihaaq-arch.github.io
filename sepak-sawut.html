@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="id">
 <head><meta charset="utf-8"><title>Sepak Sawut — satu match kecil (samping)</title>
-<style>body{margin:0;background:#111;color:#eee;font:14px system-ui}canvas{display:block;margin:12px auto;background:#1a2b1a;border:1px solid #444}#info{text-align:center}</style>
+<style>body{margin:0;background:#111;color:#eee;font:14px system-ui}canvas{display:block;margin:12px auto;background:#1a2b1a;border:1px solid #444;max-width:100%;height:auto;touch-action:none}#info{text-align:center}</style>
 </head>
 <body>
 <canvas id="g" width="640" height="360"></canvas>
-<p id="info">Klik lapangan: A/D gerak, W lompat, S jatuh cepat, R ulang skor. Jebolkan jaring kanan sebelum jaring Anda jebol.</p>
+<p id="info">Klik lapangan: A/D atau tombol sentuh untuk gerak, W lompat, S jatuh cepat, R ulang skor. Jebolkan jaring kanan sebelum jaring Anda jebol — pemenang ronde memilih kartu.</p>
 <script>
 // Starter Draf B — tampang samping ala fighter, aset sprite dari Fangolier:
 // karakter chibi 4 frame, bola anyaman 5 fase bakar, ring api 4 frame (folder assets/).
@@ -19,10 +19,27 @@ for (const n of ['char', 'char-enemy', 'bola', 'api']) { IMG[n] = new Image(); I
 const siap = n => IMG[n].complete && IMG[n].naturalWidth > 0;
 let frame = 0;
 const B = { x: 320, y: 180, r: 9, vx: 0, vy: 0, umur: 0 };   // bola anyaman
-const NETR = { x: 620, y0: 212, y1: GROUND, hp: 3, latch: false, front: 620 };
-const NETL = { x: 0,   y0: 212, y1: GROUND, hp: 3, latch: false, front: 20 };
+const NETR = { x: 620, y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 620 };
+const NETL = { x: 0,   y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 20 };
 let over = false;
 let skorP = 0, skorE = 0;
+let pilih = false;   // jeda pilih kartu setelah satu jaring jebol
+const KARTU = [
+  { nama: 'Kaki Kilat', efek: 'Lari 15% lebih cepat' },
+  { nama: 'Tendang Besi', efek: 'Tendangan 15% lebih keras' },
+  { nama: 'Jaring Baja', efek: 'Jaring sendiri +1 daya tahan' }];
+function terapkanKartu(m, i) {
+  if (i === 0) m.s *= 1.15;
+  else if (i === 1) m.kuat = (m.kuat || 1) * 1.15;
+  else { const net = m === P ? NETL : NETR; net.max = Math.min(6, net.max + 1); }
+}
+function pilihKartu(i) {
+  if (!pilih) return;
+  pilih = false;
+  terapkanKartu(P, i);
+  info.textContent = 'Anda mengambil ' + KARTU[i].nama + ' — ' + KARTU[i].efek + '. Ronde baru!';
+  resetRonde();
+}
 
 function buatPemain(x, warna, hadap) {
   return { x, y: GROUND, vy: 0, s: 3.2, warna, hadap, kickT: 0, kickX: hadap, kickY: -1, gerak: false };
@@ -33,13 +50,37 @@ E.s = 2.2; E.kuat = 0.75; E.rumah = 540; E.target = E.rumah; E.pikir = 0;
 
 function resetRonde() {
   B.x = 320; B.y = 180; B.vx = 0; B.vy = 0; B.umur = 0;
-  NETR.hp = 3; NETR.latch = false; NETL.hp = 3; NETL.latch = false;
+  NETR.hp = NETR.max; NETR.latch = false; NETL.hp = NETL.max; NETL.latch = false;
   P.x = 120; P.y = GROUND; P.vy = 0; E.x = 520; E.y = GROUND; E.vy = 0;
 }
 
 const keys = {};
 addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+addEventListener('keydown', e => { if (pilih && ['1', '2', '3'].includes(e.key)) pilihKartu(+e.key - 1); });
+// Tombol sentuh untuk HP: kiri/kanan di kiri bawah, jatuh/lompat di kanan bawah.
+const BTN = [
+  { k: 'a', x: 14, label: '◀' }, { k: 'd', x: 74, label: '▶' },
+  { k: 's', x: 502, label: '▼' }, { k: 'w', x: 562, label: '▲' }];
+const sentuh = {};
+const penunjuk = new Map();
+function posisi(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+}
+function tombolDi(p) { return BTN.find(b => p.x >= b.x && p.x <= b.x + 52 && p.y >= 292 && p.y <= 344); }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const p = posisi(e);
+  if (pilih) {
+    KARTU.forEach((k, i) => { const x = 70 + i * 180; if (p.x >= x && p.x <= x + 160 && p.y >= 130 && p.y <= 240) pilihKartu(i); });
+    return;
+  }
+  const b = tombolDi(p);
+  if (b) { penunjuk.set(e.pointerId, b.k); sentuh[b.k] = true; }
+});
+cv.addEventListener('pointerup', e => { const k = penunjuk.get(e.pointerId); if (k) { sentuh[k] = false; penunjuk.delete(e.pointerId); } });
+cv.addEventListener('pointercancel', e => { const k = penunjuk.get(e.pointerId); if (k) { sentuh[k] = false; penunjuk.delete(e.pointerId); } });
 function pad() {
   const ps = navigator.getGamepads ? navigator.getGamepads() : [];
   return ps && ps[0] ? ps[0] : null;
@@ -90,22 +131,31 @@ function kenaJaring(net, dariKiri, nama) {
   const dalamX = dariKiri ? B.x > net.front : B.x < net.front;
   const inMouth = dalamX && B.y > net.y0 + POST_R && B.y < net.y1 - POST_R;
   if (inMouth && !net.latch) {
-    net.latch = true; net.hp--;
+    net.latch = true;
+    const panas = Math.floor(B.umur / 300) >= 2;   // bola fase bakar akhir: kerusakan ganda
+    net.hp -= panas ? 2 : 1;
     if (net.hp <= 0) {
       if (dariKiri) skorP++; else skorE++;
-      info.textContent = 'JARING ' + nama + ' JEBOL — skor Anda ' + skorP + ' : ' + skorE + ' Musuh. Ronde baru!';
-      resetRonde();
+      if (dariKiri) {
+        pilih = true;
+        info.textContent = 'JARING ' + nama + ' JEBOL' + (panas ? ' TERBAKAR PANAS' : '') + ' — skor Anda ' + skorP + ' : ' + skorE + ' Musuh. Pilih kartu Anda (klik atau tekan 1/2/3).';
+      } else {
+        const ambil = Math.floor(Math.random() * 3);
+        terapkanKartu(E, ambil);
+        info.textContent = 'JARING ' + nama + ' JEBOL — skor Anda ' + skorP + ' : ' + skorE + ' Musuh. Musuh mengambil ' + KARTU[ambil].nama + '. Ronde baru!';
+        resetRonde();
+      }
     } else {
       B.x = net.front + (dariKiri ? -B.r - 1 : B.r + 1);
       B.vx = (dariKiri ? -1 : 1) * Math.abs(B.vx) * 0.8;
-      info.textContent = 'Kena jaring ' + nama + ' — daya tahannya tersisa ' + net.hp + '.';
+      info.textContent = 'Kena jaring ' + nama + (panas ? ' — bola panas membakar lebih dalam!' : '') + ' Daya tahannya tersisa ' + net.hp + '.';
     }
   }
   const jauh = dariKiri ? B.x < net.front - 20 : B.x > net.front + 20;
   if (jauh) net.latch = false;
 }
 function step() {
-  if (over) return;
+  if (over || pilih) return;
   frame++;
   if (keys.r) { keys.r = false; skorP = 0; skorE = 0; resetRonde(); info.textContent = 'Skor diulang dari nol.'; }
   const g = pad();
@@ -117,8 +167,8 @@ function step() {
     jump = !!(g.buttons[0] && g.buttons[0].pressed);
     drop = (g.axes[1] || 0) > 0.5;
   }
-  if (keys.a) ax = -1; if (keys.d) ax = 1;
-  if (keys.w) jump = true; if (keys.s) drop = true;
+  if (keys.a || sentuh.a) ax = -1; if (keys.d || sentuh.d) ax = 1;
+  if (keys.w || sentuh.w) jump = true; if (keys.s || sentuh.s) drop = true;
   gerakBadan(P, ax, jump, drop);
   otakMusuh();
   B.vy += GRAV; B.x += B.vx; B.y += B.vy; B.vx *= 0.997;
@@ -144,7 +194,7 @@ function step() {
 }
 function gambarJaring(net, dariKiri) {
   const x = Math.min(net.x, net.front);
-  cx.fillStyle = '#c33'; cx.globalAlpha = 0.35 + 0.65 * (net.hp / 3);
+  cx.fillStyle = '#c33'; cx.globalAlpha = 0.35 + 0.65 * (net.hp / net.max);
   cx.fillRect(x, net.y0, 20, net.y1 - net.y0); cx.globalAlpha = 1;
   for (let i = 0; i < net.hp; i++) cx.fillRect(x + i * 7, net.y0 - 12, 5, 5);
   cx.fillStyle = '#eee';
@@ -183,6 +233,21 @@ function gambarBola() {
   }
   cx.fillStyle = '#d8a35a'; cx.beginPath(); cx.arc(B.x, B.y, B.r, 0, 7); cx.fill();
 }
+function gambarPilih() {
+  if (!pilih) return;
+  cx.fillStyle = 'rgba(0,0,0,0.72)'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = '#eee'; cx.font = 'bold 18px system-ui'; cx.textAlign = 'center';
+  cx.fillText('JARING JEBOL — PILIH KARTU ANDA', cv.width / 2, 92);
+  KARTU.forEach((k, i) => {
+    const x = 70 + i * 180;
+    cx.fillStyle = '#243024'; cx.fillRect(x, 130, 160, 110);
+    cx.strokeStyle = '#d8a35a'; cx.lineWidth = 2; cx.strokeRect(x, 130, 160, 110);
+    cx.fillStyle = '#eee'; cx.font = 'bold 15px system-ui';
+    cx.fillText((i + 1) + '. ' + k.nama, x + 80, 168);
+    cx.font = '12px system-ui'; cx.fillStyle = '#bbb';
+    cx.fillText(k.efek, x + 80, 196);
+  });
+}
 function draw() {
   cx.clearRect(0, 0, cv.width, cv.height);
   cx.fillStyle = '#2e4a2e'; cx.fillRect(0, GROUND, cv.width, cv.height - GROUND);
@@ -194,6 +259,13 @@ function draw() {
   cx.fillText(skorP + ' : ' + skorE, cv.width / 2, 28);
   cx.font = '11px system-ui'; cx.fillText('ANDA — MUSUH', cv.width / 2, 44);
   gambarBola();
+  if (!pilih) for (const b of BTN) {
+    cx.fillStyle = sentuh[b.k] ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)';
+    cx.fillRect(b.x, 292, 52, 52);
+    cx.fillStyle = '#eee'; cx.font = '20px system-ui'; cx.textAlign = 'center';
+    cx.fillText(b.label, b.x + 26, 326);
+  }
+  gambarPilih();
 }
 (function loop() { step(); draw(); requestAnimationFrame(loop); })();
 </script>
