@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The pattern — One pool, divided completely</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}</script>
+<style>
+body{background:#050508}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 40%,transparent 100%)}
+.glow{background:radial-gradient(ellipse 55% 40% at 50% -5%,rgba(129,140,248,.25),rgba(167,139,250,.08) 45%,transparent 70%)}
+</style></head>
+<body class="font-sans text-neutral-300 antialiased selection:bg-indigo-500/30">
+<div class="pointer-events-none fixed inset-0 grid-bg"></div>
+<div class="pointer-events-none fixed inset-x-0 top-0 h-[420px] glow"></div>
+
+<header class="relative sticky top-0 z-10 border-b border-white/5 bg-[#050508]/80 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
+    <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+      <a class="transition hover:text-white" href="index.html">Home</a>
+      <a class="transition hover:text-white" href="case-fee-split.html">Case study</a>
+      <a class="text-white" href="pattern.html">Pattern</a>
+      <a class="transition hover:text-white" href="tool.html">Tool</a>
+    </div>
+  </nav>
+</header>
+
+<main class="relative mx-auto max-w-3xl px-6 pb-8">
+  <section class="pt-16 sm:pt-20">
+    <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">The pattern</p>
+    <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">One pool, divided completely</h1>
+    <p class="mt-5 border-l-2 border-indigo-400/50 pl-4 text-sm leading-relaxed text-neutral-500">This page is mine, not a client's. It is the method I bring to every split I audit — fee splits, commissions, revenue shares, owner payouts. Wherever one total has to be divided among people, the same five parts appear.</p>
+  </section>
+
+  <section class="mt-14">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">01</span>The five parts</h2>
+    <ol class="mt-5 space-y-2">
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Pool</strong> <span class="text-neutral-400">— one total that must be divided completely. Nothing added, nothing lost.</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Classification</strong> <span class="text-neutral-400">— every item is locked to exactly one category, one scenario. An item in two categories, or in none, is where differences are born.</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Percentage scheme</strong> <span class="text-neutral-400">— each category splits through a tree of agreed shares, level by level, until the shares reach people.</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Check gate</strong> <span class="text-neutral-400">— the sum of all results must equal the pool. Difference 0, or the calculation is not finished.</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Traceability</strong> <span class="text-neutral-400">— every recipient's amount can be walked back up the tree: this share, of this category, from this pool.</span></li>
+    </ol>
+    <p class="mt-4 leading-relaxed text-neutral-400">If one part is missing or unwritten, that is where your difference hides.</p>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">02</span>Proven, and tryable</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">This is not a theory I am selling before testing it. The pattern was proven on a real, anonymized fee-split case: a monthly manual calculation rebuilt into this shape, with its check gate matching on every key — you can read the full case in the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="case-fee-split.html">case study</a>.</p>
+    <p class="mt-3 leading-relaxed text-neutral-400">And you do not have to take my word for the shape. The <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="tool.html">portion-tree tool</a> runs the same structure in your browser: move the sliders, watch a pool flow through branches to each leaf, and see the total hold. It runs locally; nothing is sent.</p>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">03</span>Correct is not the same as fair</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">A calculation can be completely correct and still feel unfair to the people inside it. That is not a contradiction. Arithmetic can only guarantee honesty: nothing lost, nothing doubled, the same rule applied to everyone. Fairness is born somewhere else — in the policy the calculation runs. The shares, the categories, the caps were decided by someone before the first number was ever computed.</p>
+    <p class="mt-3 leading-relaxed text-neutral-400">So the calculator's job is not to decide. It is to make the decision visible: to show each scenario and what it costs, and who pays that cost, so the people who own the policy choose with their eyes open.</p>
+    <p class="mt-3 leading-relaxed text-neutral-400">One example, because it decides more than most people notice: where a cap is placed. Put one cap on the whole pool at the end, and when a single branch grows too large, every branch is cut together to fit — the quiet branches pay for the loud one. Place the cap per segment from the start, and only the branch that overflows is trimmed. The total paid out is exactly the same either way. What changes is who absorbs the cut. That is a policy choice, not a math result — and no formula can make it for you.</p>
+  </section>
+
+  <section class="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center">
+    <h2 class="text-xl font-semibold text-white">Have a split that does not reconcile?</h2>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-neutral-400">Paid diagnostic — $99, async, 5 business days. Send me your messy split (anonymized is fine). Within 5 business days you receive: the map of how it actually flows, the list of variances and where they come from, and a fixed quote to rebuild it into a regular structure.</p>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-neutral-400">Contact via <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="https://www.upwork.com">Upwork</a> (Mihaaq) or email <span class="font-mono text-[13px] text-neutral-200">mihaaq.arch@gmail.com</span></p>
+    <a href="tool.html" class="mt-6 inline-block rounded-full border border-white/15 px-6 py-2.5 text-sm font-medium text-white transition hover:border-white/40">Try the portion-tree tool first</a>
+  </section>
+
+  <footer class="border-t border-white/5 py-10 text-center font-mono text-xs text-neutral-600">© Mihaaq. Case material is anonymized and published with permission.</footer>
+</main>
+</body></html>
