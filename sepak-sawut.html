@@ -15,7 +15,7 @@ const cv = document.getElementById('g'), cx = cv.getContext('2d');
 const info = document.getElementById('info');
 const GROUND = 330, GRAV = 0.3, POST_R = 4, CELL = 256;
 const IMG = {};
-for (const n of ['char', 'bola', 'api']) { IMG[n] = new Image(); IMG[n].src = 'assets/' + n + '-sheet.png'; }
+for (const n of ['char', 'char-enemy', 'bola', 'api']) { IMG[n] = new Image(); IMG[n].src = 'assets/' + n + '-sheet.png'; }
 const siap = n => IMG[n].complete && IMG[n].naturalWidth > 0;
 let frame = 0;
 const B = { x: 320, y: 180, r: 9, vx: 0, vy: 0, umur: 0 };   // bola anyaman
@@ -27,8 +27,8 @@ let skorP = 0, skorE = 0;
 function buatPemain(x, warna, hadap) {
   return { x, y: GROUND, vy: 0, s: 3.2, warna, hadap, kickT: 0, kickX: hadap, kickY: -1, gerak: false };
 }
-const P = buatPemain(120, '#eee', 1);
-const E = buatPemain(520, '#f88', -1);
+const P = buatPemain(120, '#eee', 1); P.sheet = 'char';
+const E = buatPemain(520, '#f88', -1); E.sheet = 'char-enemy';   // musuh: sprite sama, versi lebih gelap
 E.s = 2.8; E.rumah = 540; E.target = E.rumah; E.pikir = 0;
 
 function resetRonde() {
@@ -150,12 +150,13 @@ function gambarJaring(net, dariKiri) {
   for (const y of [net.y0, net.y1]) { cx.beginPath(); cx.arc(net.front, y, POST_R, 0, 7); cx.fill(); }
 }
 function gambarPemain(m) {
-  if (siap('char')) {
+  const sheet = siap(m.sheet) ? m.sheet : 'char';
+  if (siap(sheet)) {
     const f = m.kickT > 0 ? 3 : m.gerak ? 1 + (Math.floor(frame / 7) % 2) : 0;
     cx.save();
     cx.translate(m.x, m.y);
     cx.scale(m.hadap, 1);
-    cx.drawImage(IMG.char, f * CELL, 0, CELL, CELL, -52, -104, 104, 104);
+    cx.drawImage(IMG[sheet], f * CELL, 0, CELL, CELL, -52, -104, 104, 104);
     cx.restore();
     return;
   }
