@@ -10,19 +10,23 @@
 // Starter Draf B — tampang samping ala fighter, aset sprite dari Fangolier:
 // karakter chibi 4 frame, bola anyaman 5 fase bakar, ring api 4 frame (folder assets/).
 // Bila gambar gagal dimuat, gambar cadangan (stickman + lingkaran) yang dipakai.
-// Bola terbakar bertahap: fase naik tiap ±5 detik; sebelum jadi abu, bola baru dilempar.
+// Bola terbakar bertahap (5 fase) selama satu match: begitu habis terbakar, match berakhir
+// dan skor + sisa daya tahan jaring dihitung — durasi bakar = durasi match (90 detik).
 const cv = document.getElementById('g'), cx = cv.getContext('2d');
 const info = document.getElementById('info');
 const GROUND = 330, GRAV = 0.3, POST_R = 4, CELL = 256;
+const BURN_MAX = 90 * 60;   // bola habis terbakar tepat saat match 90 detik berakhir
 const IMG = {};
 for (const n of ['char', 'char-enemy', 'bola', 'api', 'gawang']) { IMG[n] = new Image(); IMG[n].src = 'assets/' + n + '-sheet.png'; }
 IMG.bg = new Image(); IMG.bg.src = 'assets/bg.jpg';
 const siap = n => IMG[n].complete && IMG[n].naturalWidth > 0;
 let frame = 0;
 const B = { x: 320, y: 180, r: 9, vx: 0, vy: 0, umur: 0 };   // bola anyaman
-const NETR = { x: 620, y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 620 };
-const NETL = { x: 0,   y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 20 };
+const NETR = { x: 620, y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 596 };
+const NETL = { x: 0,   y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 44 };
 let over = false;
+let overAlasan = '';
+let gila = false;   // fase akhir komedik: bola makin cepat + mengecil, pemain membesar
 let skorP = 0, skorE = 0;
 let jeda = 90;              // hitung mundur 3-2-1 di awal tiap ronde
 let sisa = 90 * 60;         // waktu match: 90 detik
@@ -110,15 +114,22 @@ E.s = 2.2; E.kuat = 0.75; E.rumah = 540; E.target = E.rumah; E.pikir = 0;
 
 function resetRonde() {
   B.x = 320; B.y = 180; B.vx = 0; B.vy = 0; B.umur = 0;
+  gila = false;
   NETR.hp = NETR.max; NETR.latch = false; NETL.hp = NETL.max; NETL.latch = false;
   P.x = 120; P.y = GROUND; P.vy = 0; E.x = 520; E.y = GROUND; E.vy = 0;
   jeda = 90;
 }
 function resetMatch() {
-  skorP = 0; skorE = 0; over = false; sisa = 90 * 60;
+  skorP = 0; skorE = 0; over = false; overAlasan = ''; sisa = 90 * 60;
   P.s = 3.2; P.kuat = 1; E.s = 2.2; E.kuat = 0.75;
   NETL.max = 3; NETR.max = 3;
   resetRonde();
+}
+function akhiriMatch(alasan) {
+  over = true;
+  overAlasan = alasan;
+  bunyiAkhir(skorP === skorE ? 0 : skorP > skorE ? 1 : -1);
+  info.textContent = alasan + ' — skor akhir Anda ' + skorP + ' : ' + skorE + ' Musuh. Jaring Anda tersisa ' + NETL.hp + ', musuh ' + NETR.hp + '. Tekan R untuk main lagi.';
 }
 
 const keys = {};
@@ -160,9 +171,9 @@ function tendang(m, dir) {
   bunyiTendang(m);
   m.kickT = 8; m.kickX = dx / d; m.kickY = dy / d;
   const k = m.kuat || 1;
-  if (B.y < m.y - 58) { B.vy = -12 * k; B.vx = dir * 4 * k; }
-  else if (B.y > m.y - 19) { B.vy = 9 * k; B.vx = dir * 8 * k; }
-  else { B.vx = dir * (4.2 + Math.abs(dx / d) * 3.6) * k; B.vy = -11 * k; }
+  if (B.y < m.y - 58) { B.vy = -10 * k; B.vx = dir * 4 * k; }
+  else if (B.y > m.y - 19) { B.vy = 8 * k; B.vx = dir * 8 * k; }
+  else { B.vx = dir * (4.2 + Math.abs(dx / d) * 3.6) * k; B.vy = -9 * k; }
 }
 function gerakBadan(m, ax, jump, drop) {
   m.gerak = ax !== 0;
@@ -202,7 +213,7 @@ function kenaJaring(net, dariKiri, nama) {
   if (inMouth && !net.latch) {
     net.latch = true;
     sembur(net.front, B.y, 22, '#f80');
-    const panas = Math.floor(B.umur / 300) >= 2;   // bola fase bakar akhir: kerusakan ganda
+    const panas = Math.floor(B.umur / (BURN_MAX / 5)) >= 3;   // bola fase bakar akhir: kerusakan ganda
     net.hp -= panas ? 2 : 1;
     if (net.hp <= 0) {
       if (dariKiri) skorP++; else skorE++;
@@ -232,11 +243,10 @@ function step() {
   if (over) return;
   frame++;
   if (jeda > 0) { jeda--; return; }
-  if (--sisa <= 0) {
-    over = true;
-    bunyiAkhir(skorP === skorE ? 0 : skorP > skorE ? 1 : -1);
-    info.textContent = 'WAKTU HABIS — skor akhir Anda ' + skorP + ' : ' + skorE + ' Musuh. Tekan R untuk main lagi.';
-    return;
+  if (--sisa <= 0) { akhiriMatch('WAKTU HABIS'); return; }
+  if (!gila && (sisa < 15 * 60 || B.umur >= BURN_MAX * 0.75)) {
+    gila = true;
+    spanduk = { teks: 'FASE AKHIR — BOLA LIAR!', warna: '#ff9f1c', t: 0 };
   }
   const g = pad();
   let ax = 0, jump = false, drop = false;
@@ -252,7 +262,8 @@ function step() {
   gerakBadan(P, ax, jump, drop);
   otakMusuh();
   B.vy += GRAV; B.x += B.vx; B.y += B.vy; B.vx *= 0.997;
-  if (B.y > GROUND - B.r) { B.y = GROUND - B.r; B.vy *= -0.92; B.vx *= 0.97; }
+  if (gila && Math.abs(B.vx) < 13) B.vx *= 1.01;   // fase akhir: bola makin cepat
+  if (B.y > GROUND - B.r) { B.y = GROUND - B.r; B.vy *= -0.55; B.vx *= 0.97; }   // pantulan tanah direndahkan: bola tidak terlalu melambung
   if (B.y < B.r) { B.y = B.r; B.vy = Math.abs(B.vy); }
   if (B.x < B.r) { B.x = B.r; B.vx = Math.abs(B.vx); }
   if (B.x > cv.width - B.r) { B.x = cv.width - B.r; B.vx = -Math.abs(B.vx); }
@@ -272,12 +283,10 @@ function step() {
   }
   kenaJaring(NETR, true, 'KANAN');
   kenaJaring(NETL, false, 'KIRI');
-  // Bola menua: fase bakar naik; sebelum jadi abu, bola baru dilempar ke tengah.
-  if (++B.umur >= 1200) {
-    B.x = 320; B.y = 180; B.vx = 0; B.vy = 0; B.umur = 0;
-    info.textContent = 'Bola habis terbakar — bola baru dilempar!';
-  }
-  // TODO (Fangolier): kartu, stat, trait, batch match.
+  // Bola menua: fase bakar naik seiring match; begitu habis terbakar, match berakhir
+  // dan skor + sisa daya tahan jaring dihitung (sinkron dengan timer 90 detik).
+  if (++B.umur >= BURN_MAX) { akhiriMatch('BOLA HABIS TERBAKAR'); return; }
+  // TODO (Fangolier): stat AGI/INT/STR, batch match.
 }
 function gambarJaring(net, dariKiri) {
   if (siap('gawang')) {
@@ -303,10 +312,13 @@ function gambarPemain(m) {
   const sheet = siap(m.sheet) ? m.sheet : 'char';
   if (siap(sheet)) {
     const f = m.kickT > 0 ? 3 : m.gerak ? 1 + (Math.floor(frame / 7) % 2) : 0;
+    const S = gila ? 126 : 104;   // fase akhir: pemain membesar (komedik)
+    cx.fillStyle = 'rgba(0,0,0,0.30)';
+    cx.beginPath(); cx.ellipse(m.x, GROUND + 5, 26, 5, 0, 0, 7); cx.fill();   // bayangan pijakan: kaki menapak
     cx.save();
     cx.translate(m.x, m.y);
     cx.scale(m.hadap, 1);
-    cx.drawImage(IMG[sheet], f * CELL, 0, CELL, CELL, -52, -104, 104, 104);
+    cx.drawImage(IMG[sheet], f * CELL, 0, CELL, CELL, -S / 2, -S + 8, S, S);   // kaki tepat di GROUND
     cx.restore();
     return;
   }
@@ -322,11 +334,13 @@ function gambarPemain(m) {
 }
 function gambarBola() {
   if (siap('bola')) {
-    const fase = Math.min(3, Math.floor(B.umur / 300));
-    cx.drawImage(IMG.bola, fase * CELL, 0, CELL, CELL, B.x - 22, B.y - 22, 44, 44);
+    const fase = Math.min(4, Math.floor(B.umur / (BURN_MAX / 5)));   // 5 fase bakar sepanjang match
+    const uk = gila ? 34 : 40;   // bola lebih kecil; fase akhir mengecil lagi (komedik)
+    cx.drawImage(IMG.bola, fase * CELL, 0, CELL, CELL, B.x - uk / 2, B.y - uk / 2, uk, uk);
     if (siap('api')) {
       const f = Math.floor(frame / 8) % 4;
-      cx.drawImage(IMG.api, f * CELL, 0, CELL, CELL, B.x - 29, B.y - 29, 58, 58);
+      const rk = gila ? 46 : 52;
+      cx.drawImage(IMG.api, f * CELL, 0, CELL, CELL, B.x - rk / 2, B.y - rk / 2, rk, rk);
     }
     return;
   }
@@ -349,17 +363,33 @@ function gambarPilih() {
 }
 function draw() {
   cx.clearRect(0, 0, cv.width, cv.height);
-  if (siap('bg')) cx.drawImage(IMG.bg, 0, 0, cv.width, cv.height);
+  // Background dipotong (crop), bukan diregang: tepi atas lapangan tanah di gambar jatuh
+  // tepat di garis pijakan (GROUND), jadi kaki karakter menapak di tanah, bukan di tebing.
+  if (siap('bg')) cx.drawImage(IMG.bg, 364, 6, 551, 310, 0, 0, cv.width, cv.height);
   else { cx.fillStyle = '#1a2b1a'; cx.fillRect(0, 0, cv.width, GROUND); cx.fillStyle = '#2e4a2e'; cx.fillRect(0, GROUND, cv.width, cv.height - GROUND); }
   gambarJaring(NETR, true);
   gambarJaring(NETL, false);
   gambarPemain(P);
   gambarPemain(E);
-  cx.fillStyle = '#eee'; cx.font = 'bold 20px system-ui'; cx.textAlign = 'center';
-  cx.fillText(skorP + ' : ' + skorE, cv.width / 2, 28);
-  cx.font = '11px system-ui'; cx.fillText('ANDA — MUSUH', cv.width / 2, 44);
-  cx.font = 'bold 13px system-ui'; cx.textAlign = 'right';
-  cx.fillText(Math.max(0, Math.ceil(sisa / 60)) + ' dtk', cv.width - 10, 24);
+  // HUD tegas: skor besar ber-outline, meter bakar bola, pip daya tahan jaring, timer.
+  cx.textAlign = 'center';
+  cx.font = 'bold 28px system-ui'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(0,0,0,0.8)';
+  cx.strokeText(skorP + ' : ' + skorE, cv.width / 2, 28);
+  cx.fillStyle = '#fff'; cx.fillText(skorP + ' : ' + skorE, cv.width / 2, 28);
+  cx.font = '11px system-ui'; cx.fillStyle = '#eee';
+  cx.fillText('ANDA — MUSUH', cv.width / 2, 44);
+  const bakar = Math.min(1, B.umur / BURN_MAX);
+  cx.fillStyle = 'rgba(0,0,0,0.55)'; cx.fillRect(250, 50, 140, 7);
+  cx.fillStyle = bakar > 0.75 ? '#f33' : '#f80'; cx.fillRect(250, 50, 140 * bakar, 7);
+  cx.font = 'bold 9px system-ui'; cx.textAlign = 'right'; cx.fillStyle = '#fda';
+  cx.fillText('BOLA', 244, 57);
+  cx.textAlign = 'left'; cx.font = 'bold 9px system-ui'; cx.fillStyle = '#bbb';
+  cx.fillText('JARINGMU', 10, 36);
+  cx.textAlign = 'right'; cx.fillText('JARING MUSUH', cv.width - 10, 36);
+  for (let i = 0; i < NETL.max; i++) { cx.fillStyle = i < NETL.hp ? '#d8a35a' : 'rgba(255,255,255,0.18)'; cx.fillRect(10 + i * 12, 12, 9, 9); }
+  for (let i = 0; i < NETR.max; i++) { cx.fillStyle = i < NETR.hp ? '#d8a35a' : 'rgba(255,255,255,0.18)'; cx.fillRect(cv.width - 19 - i * 12, 12, 9, 9); }
+  cx.font = 'bold 13px system-ui'; cx.fillStyle = '#eee'; cx.textAlign = 'right';
+  cx.fillText(Math.max(0, Math.ceil(sisa / 60)) + ' dtk', cv.width - 10, 58);
   cx.textAlign = 'center';
   for (const p of parts) {
     cx.globalAlpha = 1 - p.umur / p.max;
@@ -391,11 +421,14 @@ function draw() {
   if (over) {
     cx.fillStyle = 'rgba(0,0,0,0.72)'; cx.fillRect(0, 0, cv.width, cv.height);
     cx.fillStyle = '#fff'; cx.font = 'bold 40px system-ui'; cx.textAlign = 'center';
-    cx.fillText(skorP > skorE ? 'ANDA MENANG' : skorP < skorE ? 'ANDA KALAH' : 'SERI', cv.width / 2, 160);
+    cx.fillText(skorP > skorE ? 'ANDA MENANG' : skorP < skorE ? 'ANDA KALAH' : 'SERI', cv.width / 2, 140);
     cx.font = 'bold 22px system-ui';
-    cx.fillText('Skor akhir ' + skorP + ' : ' + skorE, cv.width / 2, 200);
+    cx.fillText('Skor akhir ' + skorP + ' : ' + skorE, cv.width / 2, 180);
+    cx.font = 'bold 16px system-ui'; cx.fillStyle = '#ffd23f';
+    cx.fillText(overAlasan, cv.width / 2, 212);
     cx.font = '14px system-ui'; cx.fillStyle = '#bbb';
-    cx.fillText('Tekan R untuk main lagi', cv.width / 2, 232);
+    cx.fillText('Jaring Anda tersisa ' + NETL.hp + ' — musuh ' + NETR.hp, cv.width / 2, 238);
+    cx.fillText('Tekan R untuk main lagi', cv.width / 2, 262);
   }
   if (!pilih) for (const b of BTN) {
     cx.fillStyle = sentuh[b.k] ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)';
