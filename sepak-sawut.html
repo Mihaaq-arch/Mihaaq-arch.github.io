@@ -19,8 +19,8 @@ for (const n of ['char', 'char-enemy', 'bola', 'api']) { IMG[n] = new Image(); I
 const siap = n => IMG[n].complete && IMG[n].naturalWidth > 0;
 let frame = 0;
 const B = { x: 320, y: 180, r: 9, vx: 0, vy: 0, umur: 0 };   // bola anyaman
-const NETR = { x: 620, y0: 250, y1: GROUND, hp: 3, latch: false, front: 620 };
-const NETL = { x: 0,   y0: 250, y1: GROUND, hp: 3, latch: false, front: 20 };
+const NETR = { x: 620, y0: 212, y1: GROUND, hp: 3, latch: false, front: 620 };
+const NETL = { x: 0,   y0: 212, y1: GROUND, hp: 3, latch: false, front: 20 };
 let over = false;
 let skorP = 0, skorE = 0;
 
@@ -29,7 +29,7 @@ function buatPemain(x, warna, hadap) {
 }
 const P = buatPemain(120, '#eee', 1); P.sheet = 'char';
 const E = buatPemain(520, '#f88', -1); E.sheet = 'char-enemy';   // musuh: sprite sama, versi lebih gelap
-E.s = 2.8; E.rumah = 540; E.target = E.rumah; E.pikir = 0;
+E.s = 2.2; E.kuat = 0.75; E.rumah = 540; E.target = E.rumah; E.pikir = 0;
 
 function resetRonde() {
   B.x = 320; B.y = 180; B.vx = 0; B.vy = 0; B.umur = 0;
@@ -49,9 +49,10 @@ function tendang(m, dir) {
   const dx = B.x - m.x, dy = B.y - (m.y - 42), d = Math.hypot(dx, dy) || 1;
   if (d >= 68) return;
   m.kickT = 8; m.kickX = dx / d; m.kickY = dy / d;
-  if (B.y < m.y - 58) { B.vy = -12; B.vx = dir * 4; }
-  else if (B.y > m.y - 19) { B.vy = 9; B.vx = dir * 8; }
-  else { B.vx = dir * (4.2 + Math.abs(dx / d) * 3.6); B.vy = -11; }
+  const k = m.kuat || 1;
+  if (B.y < m.y - 58) { B.vy = -12 * k; B.vx = dir * 4 * k; }
+  else if (B.y > m.y - 19) { B.vy = 9 * k; B.vx = dir * 8 * k; }
+  else { B.vx = dir * (4.2 + Math.abs(dx / d) * 3.6) * k; B.vy = -11 * k; }
 }
 function gerakBadan(m, ax, jump, drop) {
   m.gerak = ax !== 0;
@@ -64,8 +65,8 @@ function gerakBadan(m, ax, jump, drop) {
 }
 function otakMusuh() {
   if (--E.pikir <= 0) {
-    E.pikir = 12;
-    const bolaDekat = B.x > 360 || (B.x > 240 && B.vx > 1);
+    E.pikir = 24;
+    const bolaDekat = B.x > 420 || (B.x > 300 && B.vx > 1);
     E.target = bolaDekat ? Math.min(B.x + 24, NETR.front - 40) : E.rumah;
   }
   const ax = Math.abs(E.target - E.x) < 3 ? 0 : Math.sign(E.target - E.x);
