@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pool Split — one pool, divided to a payment list</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}</script>
+<style>
+body{background:#050508}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 40%,transparent 100%)}
+.glow{background:radial-gradient(ellipse 55% 40% at 50% -5%,rgba(129,140,248,.25),rgba(167,139,250,.08) 45%,transparent 70%)}
+.num{font-variant-numeric:tabular-nums}
+</style></head>
+<body class="font-sans text-neutral-300 antialiased selection:bg-indigo-500/30">
+<div class="pointer-events-none fixed inset-0 grid-bg"></div>
+<div class="pointer-events-none fixed inset-x-0 top-0 h-[420px] glow"></div>
+
+<header class="relative sticky top-0 z-10 border-b border-white/5 bg-[#050508]/80 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
+    <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+      <a class="transition hover:text-white" href="index.html">Home</a>
+      <a class="transition hover:text-white" href="case-fee-split.html">Case study</a>
+      <a class="transition hover:text-white" href="pattern.html">Pattern</a>
+      <a class="transition hover:text-white" href="tool.html">Tool</a>
+      <a class="text-white" href="poolsplit.html">Pool Split</a>
+    </div>
+  </nav>
+</header>
+
+<main class="relative mx-auto max-w-5xl px-6 pb-8">
+  <section class="pt-16 sm:pt-20">
+    <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">Interactive app</p>
+    <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">Pool Split</h1>
+    <p class="mt-5 max-w-2xl leading-relaxed text-neutral-400">A payroll-style distribution, run as the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="pattern.html">pattern</a>: one pool, a percentage scheme tree, recipients at the leaves, and a check gate that must read difference 0. This is the same structure proven in the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="case-fee-split.html">fee-split case study</a> — here it is software, with a demo preset of invented round numbers. Edit anything; every figure recalculates instantly.</p>
+    <p class="mt-3 max-w-2xl rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-5 py-3 text-sm leading-relaxed text-indigo-200">Runs 100% locally in your browser. No backend, no account — your numbers are never sent or stored, and nothing leaves this page.</p>
+  </section>
+
+  <div id="gate" class="sticky top-[73px] z-[5] mt-10"></div>
+
+  <section class="mt-10">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">01</span>The pool</h2>
+    <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Pool mode">
+        <button id="modePct" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition">Revenue × %</button>
+        <button id="modeDirect" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition">Direct amount</button>
+      </div>
+      <div class="mt-5 flex flex-wrap items-end gap-6">
+        <div id="revWrap">
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="revenue">Total revenue</label>
+          <input id="revenue" type="number" min="0" step="any" class="num mt-2 block w-48 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+        </div>
+        <div id="pctWrap">
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="poolPct">Pool %</label>
+          <input id="poolPct" type="number" min="0" step="any" class="num mt-2 block w-28 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+        </div>
+        <div id="directWrap" class="hidden">
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="poolDirect">Pool amount</label>
+          <input id="poolDirect" type="number" min="0" step="any" class="num mt-2 block w-48 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+        </div>
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Pool to divide</p>
+          <p id="poolFigure" class="num mt-1 font-mono text-3xl font-semibold text-white">0.00</p>
+        </div>
+      </div>
+      <div class="mt-6 max-w-md">
+        <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="remainderName">Remainder name</label>
+        <input id="remainderName" type="text" class="mt-2 block w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none transition focus:border-indigo-400/60">
+        <p class="mt-2 text-xs leading-relaxed text-neutral-500">Wherever a node's branches total less than 100%, the shortfall is shown under this name — counted in the gate, never silently lost.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">02</span>Scheme tree</h2>
+    <p class="mt-3 max-w-2xl leading-relaxed text-neutral-400">Each node's % is relative to its parent; its <span class="text-neutral-200">effective %</span> is the product of the chain from the pool. A node holds either sub-branches or recipients — never both. <strong class="text-neutral-200">Each recipient belongs to exactly one leaf.</strong> A leaf's amount is divided among its recipients by weight.</p>
+    <div id="tree" class="mt-5"></div>
+    <button id="addTop" type="button" class="mt-4 rounded-full border border-white/15 px-5 py-2 text-sm font-medium text-white transition hover:border-white/40">+ Add top-level branch</button>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">03</span>Payment list</h2>
+    <p class="mt-3 max-w-2xl leading-relaxed text-neutral-400">Every recipient, with the full scheme path and the share of the pool they end with. Select a row to trace it in section 04.</p>
+    <div id="paylist" class="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03]"></div>
+    <button id="exportCsv" type="button" class="mt-4 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200">Download payment list (CSV)</button>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">04</span>Trace</h2>
+    <div id="trace" class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7"></div>
+  </section>
+
+  <section class="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center">
+    <h2 class="text-xl font-semibold text-white">Your real split does not reconcile?</h2>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-neutral-400">This app is the pattern in its clean form. If your actual scheme has exceptions, unwritten adjustments, or a difference nobody can explain, that is the diagnostic's work — see the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="pattern.html">pattern page</a> or read the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="case-fee-split.html">case study</a>.</p>
+  </section>
+
+  <footer class="border-t border-white/5 py-10 text-center font-mono text-xs text-neutral-600">© Mihaaq. Case material is anonymized and published with permission.</footer>
+</main>
+<script>
+let seq=0; const nid=()=>'n'+(++seq), rid=()=>'r'+(++seq);
+function N(name,pct,children,recipients){return{id:nid(),name:name,pct:pct,children:children||[],recipients:recipients||[]};}
+function R(name,weight){return{id:rid(),name:name,weight:weight};}
+const state={
+  mode:'percent', revenue:200000, poolPct:15, poolDirect:30000,
+  remainderName:'Institution / unallocated',
+  tree:[
+    N('Consultations',40,[
+      N('Outpatient',60,[],[R('Dr. A',2),R('Dr. B',1)]),
+      N('Follow-up',40,[],[R('Dr. C',1)])
+    ]),
+    N('Procedures',35,[
+      N('Minor procedures',70,[],[R('Dr. D',1),R('Dr. E',1)]),
+      N('Major procedures',30,[],[R('Dr. F',1)])
+    ]),
+    N('Support pool',25,[],[R('Support team',1)])
+  ]
+};
+let selectedRec=null, lastRecs=[], lastValid=true;
+
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
+const fmtM=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP=v=>{const s=(Math.round(v*100)/100).toString();return s;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function poolAmount(){return state.mode==='percent'? num(state.revenue)*num(state.poolPct)/100 : num(state.poolDirect);}
+
+function compute(){
+  const pool=poolAmount();
+  const info=new Map(), recs=[], warnings=[];
+  let remainderTotal=0, distributed=0, unassigned=0;
+  function walk(node,parentEff,path,steps){
+    const eff=parentEff*num(node.pct)/100, amount=pool*eff/100;
+    const e={eff:eff,amount:amount,childSum:null,remainderPct:0,remainderAmt:0,over:false};
+    info.set(node.id,e);
+    const myPath=path.concat(node.name), mySteps=steps.concat([{name:node.name,pct:num(node.pct)}]);
+    if(node.children.length){
+      const sum=node.children.reduce((a,c)=>a+num(c.pct),0);
+      e.childSum=sum;
+      if(sum>100.0001){e.over=true;warnings.push('\u201C'+node.name+'\u201D: its branches total '+fmtP(sum)+'% \u2014 over 100%.');}
+      else if(sum<100){e.remainderPct=100-sum;e.remainderAmt=amount*e.remainderPct/100;remainderTotal+=e.remainderAmt;}
+      node.children.forEach(c=>walk(c,eff,myPath,mySteps));
+    }else if(node.recipients.length===0){
+      unassigned+=amount;
+    }else{
+      const tw=node.recipients.reduce((a,r)=>a+num(r.weight),0);
+      if(tw<=0)warnings.push('\u201C'+node.name+'\u201D: recipient weights total 0 \u2014 nothing can be divided.');
+      node.recipients.forEach(r=>{
+        const share=tw>0?num(r.weight)/tw:0, amt=amount*share;
+        distributed+=amt;
+        recs.push({id:r.id,name:r.name,leaf:node.name,path:myPath.join(' > '),effPct:eff*share,amount:amt,
+          pool:pool,steps:mySteps,weight:num(r.weight),totalWeight:tw,share:share});
+      });
+    }
+  }
+  const rootSum=state.tree.reduce((a,c)=>a+num(c.pct),0);
+  const root={childSum:rootSum,remainderPct:0,remainderAmt:0,over:rootSum>100.0001};
+  if(root.over)warnings.push('The pool itself: top-level branches total '+fmtP(rootSum)+'% \u2014 over 100%.');
+  else if(rootSum<100){root.remainderPct=100-rootSum;root.remainderAmt=pool*root.remainderPct/100;remainderTotal+=root.remainderAmt;}
+  state.tree.forEach(c=>walk(c,100,[],[]));
+  if(pool<=0)warnings.push('The pool is 0 \u2014 set a revenue and pool %, or a direct amount.');
+  const difference=pool-distributed-remainderTotal-unassigned;
+  return{pool:pool,info:info,root:root,recs:recs,warnings:warnings,distributed:distributed,
+    remainderTotal:remainderTotal,unassigned:unassigned,difference:difference};
+}
+
+function findNode(id,list){
+  list=list||state.tree;
+  for(const n of list){if(n.id===id)return n;const f=findNode(id,n.children);if(f)return f;}
+  return null;
+}
+function removeNode(id,list){
+  list=list||state.tree;
+  const i=list.findIndex(n=>n.id===id);
+  if(i>=0){list.splice(i,1);return true;}
+  return list.some(n=>removeNode(id,n.children));
+}
+function findParentList(id,list){
+  list=list||state.tree;
+  if(list.some(n=>n.id===id))return list;
+  for(const n of list){const f=findParentList(id,n.children);if(f)return f;}
+  return null;
+}
+
+function nodeHTML(node,depth){
+  const leaf=node.children.length===0;
+  let h='<div class="rounded-xl border border-white/10 bg-white/[0.03] p-4" style="margin-left:'+(depth*18)+'px">';
+  h+='<div class="flex flex-wrap items-center gap-2">';
+  h+='<input data-field="name" data-id="'+node.id+'" type="text" value="'+esc(node.name)+'" aria-label="Branch name" class="w-44 rounded-lg border border-white/10 bg-black/40 px-3 py-1.5 text-sm font-medium text-white outline-none transition focus:border-indigo-400/60">';
+  h+='<span class="flex items-center gap-1.5"><input data-field="pct" data-id="'+node.id+'" type="number" min="0" step="any" value="'+node.pct+'" aria-label="Percent of parent" class="num w-24 rounded-lg border border-white/10 bg-black/40 px-3 py-1.5 font-mono text-sm text-white outline-none transition focus:border-indigo-400/60"><span class="font-mono text-xs text-neutral-500">% of parent</span></span>';
+  h+='<span class="num ml-auto font-mono text-sm text-neutral-200">eff <span data-eff="'+node.id+'" class="text-indigo-300"></span>% &middot; <span data-amt="'+node.id+'"></span></span>';
+  h+='</div>';
+  h+='<div class="mt-3 flex flex-wrap items-center gap-2">';
+  if(leaf)h+='<button type="button" data-action="add-rec" data-id="'+node.id+'" class="rounded-full border border-white/15 px-3.5 py-1 text-xs font-medium text-white transition hover:border-white/40">+ Recipient</button>';
+  else h+='<button type="button" data-action="add-child" data-id="'+node.id+'" class="rounded-full border border-white/15 px-3.5 py-1 text-xs font-medium text-white transition hover:border-white/40">+ Sub-branch</button>';
+  if(leaf)h+='<button type="button" data-action="add-child" data-id="'+node.id+'" class="rounded-full border border-white/10 px-3.5 py-1 text-xs text-neutral-400 transition hover:border-white/30 hover:text-white">Convert to branch</button>';
+  h+='<button type="button" data-action="del-node" data-id="'+node.id+'" class="rounded-full border border-white/10 px-3.5 py-1 text-xs text-neutral-500 transition hover:border-red-400/50 hover:text-red-300">Delete</button>';
+  h+='<span data-sum="'+node.id+'" class="num ml-auto font-mono text-xs"></span>';
+  h+='</div>';
+  h+='<div data-rem="'+node.id+'" class="num mt-3 hidden rounded-lg border border-white/5 bg-black/30 px-4 py-2 font-mono text-xs text-neutral-400"></div>';
+  if(!leaf){
+    h+='<div class="mt-3 space-y-3 border-l border-white/5 pl-1">';
+    node.children.forEach(c=>{h+=nodeHTML(c,depth+1);});
+    h+='</div>';
+  }else if(node.recipients.length){
+    h+='<div class="mt-3 space-y-2">';
+    node.recipients.forEach(r=>{
+      h+='<div class="flex flex-wrap items-center gap-2 rounded-lg bg-black/30 px-3 py-2">';
+      h+='<input data-rfield="name" data-id="'+r.id+'" data-node="'+node.id+'" type="text" value="'+esc(r.name)+'" aria-label="Recipient name" class="w-40 rounded-md border border-white/10 bg-black/40 px-2.5 py-1 text-sm text-neutral-100 outline-none transition focus:border-indigo-400/60">';
+      h+='<span class="flex items-center gap-1.5"><span class="font-mono text-xs text-neutral-500">weight</span><input data-rfield="weight" data-id="'+r.id+'" data-node="'+node.id+'" type="number" min="0" step="any" value="'+r.weight+'" aria-label="Recipient weight" class="num w-20 rounded-md border border-white/10 bg-black/40 px-2.5 py-1 font-mono text-sm text-white outline-none transition focus:border-indigo-400/60"></span>';
+      h+='<span class="num ml-auto font-mono text-sm text-neutral-100" data-ramt="'+r.id+'"></span>';
+      h+='<button type="button" data-action="trace" data-id="'+r.id+'" class="rounded-full border border-indigo-400/30 px-3 py-0.5 text-xs text-indigo-300 transition hover:border-indigo-300/60">Trace</button>';
+      h+='<button type="button" data-action="del-rec" data-id="'+r.id+'" data-node="'+node.id+'" class="rounded-full border border-white/10 px-3 py-0.5 text-xs text-neutral-500 transition hover:border-red-400/50 hover:text-red-300">Delete</button>';
+      h+='</div>';
+    });
+    h+='</div>';
+  }else{
+    h+='<p class="mt-3 font-mono text-xs text-neutral-600">Leaf without recipients \u2014 its amount counts as unassigned in the gate until someone is added.</p>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function renderStructure(){
+  let h='<div class="rounded-2xl border border-indigo-400/25 bg-gradient-to-b from-indigo-500/10 to-transparent p-5 sm:p-6">';
+  h+='<div class="flex flex-wrap items-baseline gap-3"><span class="text-base font-semibold text-white">Pool</span>';
+  h+='<span class="num ml-auto font-mono text-lg text-white" data-amt="root"></span>';
+  h+='<span data-sum="root" class="num w-full font-mono text-xs sm:w-auto"></span></div>';
+  h+='<div data-rem="root" class="num mt-3 hidden rounded-lg border border-white/5 bg-black/30 px-4 py-2 font-mono text-xs text-neutral-400"></div>';
+  h+='<div class="mt-4 space-y-3">';
+  state.tree.forEach(n=>{h+=nodeHTML(n,0);});
+  h+='</div></div>';
+  document.getElementById('tree').innerHTML=h;
+}
+
+function setText(sel,txt){const el=document.querySelector(sel);if(el)el.textContent=txt;}
+
+function update(){
+  const c=compute();
+  lastRecs=c.recs; lastValid=c.warnings.length===0;
+  document.getElementById('poolFigure').textContent=fmtM(c.pool);
+  // root
+  setText('[data-amt="root"]',fmtM(c.pool));
+  const rs=document.querySelector('[data-sum="root"]');
+  if(rs){rs.textContent='Top-level total: '+fmtP(c.root.childSum)+'%';rs.className='num w-full font-mono text-xs sm:w-auto '+(c.root.over?'text-red-300':'text-neutral-500');}
+  const rr=document.querySelector('[data-rem="root"]');
+  if(rr){if(c.root.remainderAmt>0){rr.classList.remove('hidden');rr.textContent='Remainder \u2192 '+state.remainderName+': '+fmtP(c.root.remainderPct)+'% \u00B7 '+fmtM(c.root.remainderAmt);}else rr.classList.add('hidden');}
+  // nodes
+  c.info.forEach((e,id)=>{
+    setText('[data-eff="'+id+'"]',fmtP(e.eff));
+    setText('[data-amt="'+id+'"]',fmtM(e.amount));
+    const s=document.querySelector('[data-sum="'+id+'"]');
+    if(s){
+      if(e.childSum===null){s.textContent='';}
+      else{s.textContent='Branches total: '+fmtP(e.childSum)+'%';s.className='num ml-auto font-mono text-xs '+(e.over?'text-red-300':'text-neutral-500');}
+    }
+    const r=document.querySelector('[data-rem="'+id+'"]');
+    if(r){if(e.remainderAmt>0){r.classList.remove('hidden');r.textContent='Remainder \u2192 '+state.remainderName+': '+fmtP(e.remainderPct)+'% of this node \u00B7 '+fmtM(e.remainderAmt);}else r.classList.add('hidden');}
+  });
+  // recipients
+  c.recs.forEach(r=>setText('[data-ramt="'+r.id+'"]',fmtM(r.amount)));
+  // gate
+  const g=document.getElementById('gate');
+  if(!lastValid){
+    g.innerHTML='<div class="rounded-2xl border border-red-400/40 bg-[#1a0505]/90 p-5 shadow-lg backdrop-blur-md sm:p-6">'
+      +'<p class="font-mono text-[11px] uppercase tracking-[0.25em] text-red-300">Check gate \u2014 warning</p>'
+      +'<p class="mt-2 text-sm leading-relaxed text-red-200">The numbers below are not final. Fix these first:</p>'
+      +'<ul class="mt-2 list-inside list-disc text-sm leading-relaxed text-red-200">'+c.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>';
+  }else{
+    const diff=Math.abs(c.difference)<0.005?0:c.difference;
+    g.innerHTML='<div class="rounded-2xl border border-indigo-400/25 bg-[#0b0b16]/90 p-5 shadow-lg backdrop-blur-md sm:p-6">'
+      +'<div class="flex flex-wrap items-center gap-x-8 gap-y-2">'
+      +'<p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Check gate</p>'
+      +'<p class="num font-mono text-sm text-neutral-300">Distributed <span class="text-white">'+fmtM(c.distributed)+'</span></p>'
+      +'<p class="num font-mono text-sm text-neutral-300">Remainders <span class="text-white">'+fmtM(c.remainderTotal)+'</span></p>'
+      +(c.unassigned>0?'<p class="num font-mono text-sm text-amber-300/90">Unassigned leaves <span>'+fmtM(c.unassigned)+'</span></p>':'')
+      +'<p class="num ml-auto font-mono text-sm text-neutral-400">Pool <span class="text-white">'+fmtM(c.pool)+'</span></p>'
+      +'<p class="num font-mono text-xl">Difference <span class="'+(diff===0?'text-emerald-300':'text-red-300')+' font-semibold">'+fmtM(diff)+'</span></p>'
+      +'</div>'
+      +'<p class="mt-2 font-mono text-xs text-neutral-500">Distributed + remainders'+(c.unassigned>0?' + unassigned':'')+' must equal the pool. Difference 0, or the calculation is not finished.</p>'
+      +'</div>';
+  }
+  // payment list
+  const pl=document.getElementById('paylist');
+  if(c.recs.length===0){
+    pl.innerHTML='<p class="px-6 py-5 font-mono text-sm text-neutral-500">No recipients yet \u2014 add recipients to a leaf in the scheme tree.</p>';
+  }else{
+    let t='<table class="w-full min-w-[560px] text-left text-sm"><thead><tr class="border-b border-white/10 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500"><th class="px-6 py-3 font-medium">Recipient</th><th class="px-6 py-3 font-medium">Scheme path</th><th class="px-6 py-3 text-right font-medium">Eff. % of pool</th><th class="px-6 py-3 text-right font-medium">Amount</th></tr></thead><tbody>';
+    c.recs.forEach(r=>{
+      t+='<tr data-action="trace" data-id="'+r.id+'" class="cursor-pointer border-b border-white/5 transition last:border-0 hover:bg-white/[0.04] '+(selectedRec===r.id?'bg-indigo-500/10':'')+'"><td class="px-6 py-3 font-medium text-neutral-100">'+esc(r.name)+'</td><td class="px-6 py-3 text-neutral-400">'+esc(r.path)+'</td><td class="num px-6 py-3 text-right font-mono text-neutral-300">'+fmtP(r.effPct)+'%</td><td class="num px-6 py-3 text-right font-mono text-neutral-100">'+fmtM(r.amount)+'</td></tr>';
+    });
+    t+='</tbody></table>';
+    pl.innerHTML=t;
+  }
+  // trace
+  const tr=document.getElementById('trace');
+  const sel=c.recs.find(r=>r.id===selectedRec);
+  if(!sel){
+    tr.innerHTML='<p class="font-mono text-sm text-neutral-500">Select a recipient \u2014 in the payment list or with a Trace button \u2014 and its full path up the tree appears here, with the chain multiplication.</p>';
+  }else{
+    let chain='Pool '+fmtM(sel.pool);
+    sel.steps.forEach(s=>{chain+=' \u00D7 '+fmtP(s.pct)+'% ('+esc(s.name)+')';});
+    chain+=' \u00D7 weight share '+fmtP(sel.weight)+' / '+fmtP(sel.totalWeight)+' ('+fmtP(sel.share*100)+'%)';
+    chain+=' = <span class="text-white">'+fmtM(sel.amount)+'</span>';
+    tr.innerHTML='<p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Tracing</p>'
+      +'<p class="mt-2 text-lg font-semibold text-white">'+esc(sel.name)+'</p>'
+      +'<p class="mt-1 font-mono text-sm text-neutral-400">Pool &gt; '+esc(sel.path)+'</p>'
+      +'<p class="num mt-4 rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-5 py-3 font-mono text-sm leading-relaxed text-indigo-100">'+chain+'</p>'
+      +'<p class="num mt-3 font-mono text-sm text-neutral-400">Effective share of the pool: <span class="text-indigo-300">'+fmtP(sel.effPct)+'%</span></p>';
+  }
+}
+
+function renderAll(){renderStructure();update();}
+
+const treeEl=document.getElementById('tree');
+treeEl.addEventListener('input',e=>{
+  const f=e.target.dataset.field, rf=e.target.dataset.rfield, id=e.target.dataset.id;
+  if(f){const n=findNode(id);if(!n)return;if(f==='name')n.name=e.target.value;else n.pct=e.target.value;update();}
+  else if(rf){const n=findNode(e.target.dataset.node);if(!n)return;const r=n.recipients.find(x=>x.id===id);if(!r)return;if(rf==='name')r.name=e.target.value;else r.weight=e.target.value;update();}
+});
+treeEl.addEventListener('click',e=>{
+  const b=e.target.closest('[data-action]');if(!b)return;
+  const a=b.dataset.action,id=b.dataset.id;
+  if(a==='add-child'){const n=findNode(id);if(!n)return;n.recipients=[];n.children.push(N('New branch',50));renderAll();}
+  else if(a==='add-rec'){const n=findNode(id);if(!n)return;n.recipients.push(R('New recipient',1));renderAll();}
+  else if(a==='del-node'){if(selectedRec&&!JSON.stringify(state.tree).includes(selectedRec))selectedRec=null;removeNode(id);renderAll();}
+  else if(a==='del-rec'){const n=findNode(b.dataset.node);if(!n)return;n.recipients=n.recipients.filter(x=>x.id!==id);if(selectedRec===id)selectedRec=null;renderAll();}
+  else if(a==='trace'){selectedRec=id;update();}
+});
+document.getElementById('paylist').addEventListener('click',e=>{
+  const row=e.target.closest('[data-action="trace"]');if(!row)return;
+  selectedRec=row.dataset.id;update();
+  document.getElementById('trace').scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('addTop').addEventListener('click',()=>{state.tree.push(N('New branch',10));renderAll();});
+
+const modeBtnOn='rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-indigo-400/60 bg-indigo-500/15 text-white';
+const modeBtnOff='rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-white/15 text-neutral-400 hover:border-white/40 hover:text-white';
+function syncMode(){
+  document.getElementById('modePct').className=state.mode==='percent'?modeBtnOn:modeBtnOff;
+  document.getElementById('modeDirect').className=state.mode==='direct'?modeBtnOn:modeBtnOff;
+  document.getElementById('revWrap').classList.toggle('hidden',state.mode!=='percent');
+  document.getElementById('pctWrap').classList.toggle('hidden',state.mode!=='percent');
+  document.getElementById('directWrap').classList.toggle('hidden',state.mode!=='direct');
+}
+document.getElementById('modePct').addEventListener('click',()=>{state.mode='percent';syncMode();update();});
+document.getElementById('modeDirect').addEventListener('click',()=>{state.mode='direct';syncMode();update();});
+document.getElementById('revenue').addEventListener('input',e=>{state.revenue=e.target.value;update();});
+document.getElementById('poolPct').addEventListener('input',e=>{state.poolPct=e.target.value;update();});
+document.getElementById('poolDirect').addEventListener('input',e=>{state.poolDirect=e.target.value;update();});
+document.getElementById('remainderName').addEventListener('input',e=>{state.remainderName=e.target.value||'Remainder';update();});
+
+document.getElementById('exportCsv').addEventListener('click',()=>{
+  const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  let csv='Recipient,Scheme path,Effective % of pool,Amount\n';
+  lastRecs.forEach(r=>{csv+=[q(r.name),q(r.path),(Math.round(r.effPct*100)/100).toFixed(2),r.amount.toFixed(2)].join(',')+'\n';});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='pool-split-payment-list.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+
+document.getElementById('revenue').value=state.revenue;
+document.getElementById('poolPct').value=state.poolPct;
+document.getElementById('poolDirect').value=state.poolDirect;
+document.getElementById('remainderName').value=state.remainderName;
+syncMode();
+renderAll();
+</script>
+</body></html>
