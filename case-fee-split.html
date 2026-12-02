@@ -1,70 +1,94 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Case study — A hospital fee-split that would not sit still</title>
-<link rel="stylesheet" href="style.css"></head>
-<body>
-<nav><a href="index.html">Home</a><a href="case-fee-split.html">Case study</a><a href="tool.html">Portion-tree tool</a></nav>
-<h1>A hospital fee-split that would not sit still</h1>
-<small>Anonymized. The system and its verification belong to the hospital's IT analyst;
-my part is the mapping, the chain audit, and the general pattern below.</small>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}</script>
+<style>
+body{background:#050508}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 40%,transparent 100%)}
+.glow{background:radial-gradient(ellipse 55% 40% at 50% -5%,rgba(129,140,248,.25),rgba(167,139,250,.08) 45%,transparent 70%)}
+</style></head>
+<body class="font-sans text-neutral-300 antialiased selection:bg-indigo-500/30">
+<div class="pointer-events-none fixed inset-0 grid-bg"></div>
+<div class="pointer-events-none fixed inset-x-0 top-0 h-[420px] glow"></div>
 
-<h2>1. The real problem</h2>
-<p>A small private hospital pays its doctors and staff monthly from service revenue.
-The calculation was manual and complicated every month: every medical action had to be
-classified, priced through a percentage scheme, and summed per person — and small
-differences kept appearing between what the data said and what people received.</p>
+<header class="relative sticky top-0 z-10 border-b border-white/5 bg-[#050508]/80 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
+    <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+      <a class="transition hover:text-white" href="index.html">Home</a>
+      <a class="text-white" href="case-fee-split.html">Case study</a>
+      <a class="transition hover:text-white" href="tool.html">Tool</a>
+    </div>
+  </nav>
+</header>
 
-<h2>2. Where the discrepancy hides</h2>
-<p>Two recurring sources: (a) ordering-doctor fields for lab/radiology that come back
-empty — in the verified month, 94 rows worth a small amount stayed unattributed;
-(b) manual patches that had to be fixed in two places, so one fix could silently
-miss its twin.</p>
+<main class="relative mx-auto max-w-3xl px-6 pb-8">
+  <section class="pt-16 sm:pt-20">
+    <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">Case study</p>
+    <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">A hospital fee-split that would not sit still</h1>
+    <p class="mt-5 border-l-2 border-indigo-400/50 pl-4 text-sm leading-relaxed text-neutral-500">Anonymized. The system and its verification belong to the hospital's IT analyst; my part is the mapping, the chain audit, and the general pattern below.</p>
+  </section>
 
-<h2>3. The old, irregular structure</h2>
-<p>Classification used to be typed by hand, key by key. Rules lived in several places,
-and exceptions accumulated: some income excluded from allowances, drug returns as
-legitimate negative amounts, and 16 classification questions still open
-(for example, one registration type that fits two categories).</p>
+  <section class="mt-14">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">01</span>The real problem</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">A small private hospital pays its doctors and staff monthly from service revenue. The calculation was manual and complicated every month: every medical action had to be classified, priced through a percentage scheme, and summed per person — and small differences kept appearing between what the data said and what people received.</p>
+  </section>
 
-<h2>4. The pattern found</h2>
-<p>Underneath, the whole calculation is one shape:</p>
-<p><strong>Pool</strong> (one total that must be divided completely) →
-<strong>Classification</strong> (each action locked to exactly one category) →
-<strong>Percentage chain</strong> (each category splits through a tree of shares) →
-<strong>Check gate</strong> (the sum of results must equal the pool, difference 0) →
-<strong>Traceability</strong> (every recipient's amount can be walked back up the tree).</p>
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">02</span>Where the discrepancy hides</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">Two recurring sources: (a) ordering-doctor fields for lab/radiology that come back empty — in the verified month, 94 rows worth a small amount stayed unattributed; (b) manual patches that had to be fixed in two places, so one fix could silently miss its twin.</p>
+  </section>
 
-<h2>5. The regular form</h2>
-<p>Raw patient recap → long staging table (one row per doctor per action) →
-automatic classification from one decision table (544 keys, rules AT-1 to AT-17) →
-scheme tree → results per category and per doctor → monthly check gate.</p>
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">03</span>The old, irregular structure</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">Classification used to be typed by hand, key by key. Rules lived in several places, and exceptions accumulated: some income excluded from allowances, drug returns as legitimate negative amounts, and 16 classification questions still open (for example, one registration type that fits two categories).</p>
+  </section>
 
-<h2>6. Verified proof</h2>
-<p class="num">Verified month: classified total 316,543,540 (local currency);
-doctors' pool 38,080,758.71 across 34 doctors; 32 categories;
-check gate 532 of 532 keys matched — difference 0.</p>
-<p>My audit of the scheme file (22 scheme codes, 120 rows) recomputed every
-effective percentage as the product of its chain. All chains matched, except one
-scheme whose stated effective shares (5.71% / 94.29%) do not equal its written
-relative shares (6% / 94%) — an undocumented adjustment, now visible and askable.</p>
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">04</span>The pattern found</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">Underneath, the whole calculation is one shape:</p>
+    <ol class="mt-5 space-y-2">
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Pool</strong> <span class="text-neutral-400">— one total that must be divided completely</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Classification</strong> <span class="text-neutral-400">— each action locked to exactly one category</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Percentage chain</strong> <span class="text-neutral-400">— each category splits through a tree of shares</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Check gate</strong> <span class="text-neutral-400">— the sum of results must equal the pool, difference 0</span></li>
+      <li class="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5"><strong class="text-white">Traceability</strong> <span class="text-neutral-400">— every recipient's amount can be walked back up the tree</span></li>
+    </ol>
+  </section>
 
-<h2>7. Honest limits</h2>
-<p>One scheme in the file is dead (0% / 0%): its split is taken from a paper lab
-checklist outside the system. In many schemes only 70% of one branch flows onward,
-and the remainder is itemized in only some of them — the audit sample is 22 codes,
-so those remainders may live outside this file. That is a question for the owner,
-not a claimed error.</p>
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">05</span>The regular form</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">Raw patient recap → long staging table (one row per doctor per action) → automatic classification from one decision table (544 keys, rules AT-1 to AT-17) → scheme tree → results per category and per doctor → monthly check gate.</p>
+  </section>
 
-<h2>8. The horizontal lesson</h2>
-<p>Nothing here is specific to hospitals. Any pool that must be divided —
-sales commissions, revenue shares, owner payouts, team honoraria — has the same
-five parts. If one part is missing or unwritten, that is where your difference hides.</p>
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">06</span>Verified proof</h2>
+    <div class="mt-4 rounded-2xl border border-indigo-400/25 bg-gradient-to-b from-indigo-500/10 to-transparent p-6">
+      <p class="font-mono text-sm leading-relaxed text-neutral-200">Verified month: classified total 316,543,540 (local currency); doctors' pool 38,080,758.71 across 34 doctors; 32 categories; check gate 532 of 532 keys matched — difference 0.</p>
+    </div>
+    <p class="mt-4 leading-relaxed text-neutral-400">My audit of the scheme file (22 scheme codes, 120 rows) recomputed every effective percentage as the product of its chain. All chains matched, except one scheme whose stated effective shares (5.71% / 94.29%) do not equal its written relative shares (6% / 94%) — an undocumented adjustment, now visible and askable.</p>
+  </section>
 
-<div class="card">
-<h2>Have a split that does not reconcile?</h2>
-<p>Paid diagnostic — $99, async, 5 business days: the map, the variance list,
-and a rebuild quote. Contact via <a href="https://www.upwork.com">Upwork</a> (Mihaaq)
-or email mihaaq.arch@gmail.com</p>
-</div>
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">07</span>Honest limits</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">One scheme in the file is dead (0% / 0%): its split is taken from a paper lab checklist outside the system. In many schemes only 70% of one branch flows onward, and the remainder is itemized in only some of them — the audit sample is 22 codes, so those remainders may live outside this file. That is a question for the owner, not a claimed error.</p>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">08</span>The horizontal lesson</h2>
+    <p class="mt-3 leading-relaxed text-neutral-400">Nothing here is specific to hospitals. Any pool that must be divided — sales commissions, revenue shares, owner payouts, team honoraria — has the same five parts. If one part is missing or unwritten, that is where your difference hides.</p>
+  </section>
+
+  <section class="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center">
+    <h2 class="text-xl font-semibold text-white">Have a split that does not reconcile?</h2>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-neutral-400">Paid diagnostic — $99, async, 5 business days: the map, the variance list, and a rebuild quote. Contact via <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="https://www.upwork.com">Upwork</a> (Mihaaq) or email <span class="font-mono text-[13px] text-neutral-200">mihaaq.arch@gmail.com</span></p>
+    <a href="tool.html" class="mt-6 inline-block rounded-full border border-white/15 px-6 py-2.5 text-sm font-medium text-white transition hover:border-white/40">Try the portion-tree tool first</a>
+  </section>
+
+  <footer class="border-t border-white/5 py-10 text-center font-mono text-xs text-neutral-600">© Mihaaq. Case material is anonymized and published with permission.</footer>
+</main>
 </body></html>

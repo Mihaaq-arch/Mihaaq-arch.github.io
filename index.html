@@ -1,36 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mihaaq — Irregular calculations, mapped into one regular structure</title>
-<link rel="stylesheet" href="style.css"></head>
-<body>
-<nav><a href="index.html">Home</a><a href="case-fee-split.html">Case study</a><a href="tool.html">Portion-tree tool</a><a href="sepak-sawut.html">Sepak Sawut (prototype)</a></nav>
-<h1>Irregular calculations, mapped into one regular structure.</h1>
-<p>I dissect calculations that do not reconcile — fee splits, commissions, revenue shares —
-find where the difference hides, and rebuild them as one uniform rule that checks itself:
-everything divided, nothing lost, total difference zero.</p>
-<p>Async and document-first. No calls needed. I work from your files and return a written map,
-a variance list, and a rebuild quote.</p>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}</script>
+<style>
+body{background:#050508}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 40%,transparent 100%)}
+.glow{background:radial-gradient(ellipse 55% 40% at 50% -5%,rgba(129,140,248,.28),rgba(167,139,250,.10) 45%,transparent 70%)}
+</style></head>
+<body class="font-sans text-neutral-300 antialiased selection:bg-indigo-500/30">
+<div class="pointer-events-none fixed inset-0 grid-bg"></div>
+<div class="pointer-events-none fixed inset-x-0 top-0 h-[480px] glow"></div>
 
-<div class="card">
-<h2>Case study</h2>
-<p><a href="case-fee-split.html">A hospital fee-split that would not sit still</a> —
-a monthly manual remuneration calculation, mapped into a pool → classification → percentage-chain → check-gate structure.
-Verified month: 532 of 532 keys matched, difference 0.</p>
-</div>
+<header class="relative sticky top-0 z-10 border-b border-white/5 bg-[#050508]/80 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
+    <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+      <a class="transition hover:text-white" href="case-fee-split.html">Case study</a>
+      <a class="transition hover:text-white" href="tool.html">Tool</a>
+      <a class="transition hover:text-white" href="sepak-sawut.html">Sepak Sawut</a>
+    </div>
+  </nav>
+</header>
 
-<div class="card">
-<h2>Try the pattern</h2>
-<p><a href="tool.html">Portion-tree tool</a> — move the sliders and watch how a pool flows
-through branches to each leaf. The same shape as the case study, with your own numbers.</p>
-</div>
+<main class="relative mx-auto max-w-5xl px-6">
+  <section class="pb-16 pt-20 text-center sm:pt-28">
+    <p class="mb-6 font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">Async · Document-first · Calculation audit</p>
+    <h1 class="mx-auto max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-6xl">Irregular calculations, mapped into <span class="bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">one regular structure.</span></h1>
+    <p class="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-neutral-400 sm:text-lg">I dissect calculations that do not reconcile — fee splits, commissions, revenue shares — find where the difference hides, and rebuild them as one uniform rule that checks itself: everything divided, nothing lost, total difference zero.</p>
+    <p class="mx-auto mt-4 max-w-2xl leading-relaxed text-neutral-500">Async and document-first. No calls needed. I work from your files and return a written map, a variance list, and a rebuild quote.</p>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <a href="case-fee-split.html" class="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200">Read the case study</a>
+      <a href="tool.html" class="rounded-full border border-white/15 px-6 py-2.5 text-sm font-medium text-white transition hover:border-white/40">Try the portion-tree tool</a>
+    </div>
+  </section>
 
-<div class="card">
-<h2>Paid diagnostic — $99</h2>
-<p>Send me your messy split (anonymized is fine). Within 5 business days you receive:
-the map of how it actually flows, the list of variances and where they come from,
-and a fixed quote to rebuild it into a regular structure.</p>
-<p>Contact: via <a href="https://www.upwork.com">Upwork</a> (profile: Mihaaq) or email mihaaq.arch@gmail.com</p>
-</div>
-<small>© Mihaaq. Case material is anonymized and published with permission.</small>
+  <section class="grid gap-4 pb-6 sm:grid-cols-3">
+    <a href="case-fee-split.html" class="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-indigo-400/40 hover:bg-white/[0.05]">
+      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Case study</p>
+      <h2 class="mt-3 text-lg font-semibold leading-snug text-white">A hospital fee-split that would not sit still</h2>
+      <p class="mt-2 text-sm leading-relaxed text-neutral-400">A monthly manual remuneration calculation, mapped into a pool → classification → percentage-chain → check-gate structure.</p>
+      <p class="mt-5 font-mono text-sm text-indigo-300">532 / 532 keys matched · difference 0</p>
+    </a>
+    <a href="tool.html" class="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-indigo-400/40 hover:bg-white/[0.05]">
+      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Try the pattern</p>
+      <h2 class="mt-3 text-lg font-semibold leading-snug text-white">Portion-tree tool</h2>
+      <p class="mt-2 text-sm leading-relaxed text-neutral-400">Move the sliders and watch how a pool flows through branches to each leaf. The same shape as the case study, with your own numbers.</p>
+      <p class="mt-5 font-mono text-sm text-indigo-300">Runs locally · nothing is sent</p>
+    </a>
+    <div class="rounded-2xl border border-indigo-400/25 bg-gradient-to-b from-indigo-500/10 to-transparent p-6">
+      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-indigo-300/80">Paid diagnostic</p>
+      <p class="mt-3 font-mono text-4xl font-semibold text-white">$99</p>
+      <p class="mt-3 text-sm leading-relaxed text-neutral-400">Send me your messy split (anonymized is fine). Within 5 business days you receive: the map of how it actually flows, the list of variances and where they come from, and a fixed quote to rebuild it into a regular structure.</p>
+      <p class="mt-5 text-sm text-neutral-400">Contact: via <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="https://www.upwork.com">Upwork</a> (profile: Mihaaq) or email <span class="font-mono text-[13px] text-neutral-200">mihaaq.arch@gmail.com</span></p>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/5 py-10 text-center font-mono text-xs text-neutral-600">© Mihaaq. Case material is anonymized and published with permission.</footer>
+</main>
 </body></html>
