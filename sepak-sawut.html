@@ -15,7 +15,8 @@ const cv = document.getElementById('g'), cx = cv.getContext('2d');
 const info = document.getElementById('info');
 const GROUND = 330, GRAV = 0.3, POST_R = 4, CELL = 256;
 const IMG = {};
-for (const n of ['char', 'char-enemy', 'bola', 'api']) { IMG[n] = new Image(); IMG[n].src = 'assets/' + n + '-sheet.png'; }
+for (const n of ['char', 'char-enemy', 'bola', 'api', 'gawang']) { IMG[n] = new Image(); IMG[n].src = 'assets/' + n + '-sheet.png'; }
+IMG.bg = new Image(); IMG.bg.src = 'assets/bg.jpg';
 const siap = n => IMG[n].complete && IMG[n].naturalWidth > 0;
 let frame = 0;
 const B = { x: 320, y: 180, r: 9, vx: 0, vy: 0, umur: 0 };   // bola anyaman
@@ -23,7 +24,66 @@ const NETR = { x: 620, y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 
 const NETL = { x: 0,   y0: 212, y1: GROUND, hp: 3, max: 3, latch: false, front: 20 };
 let over = false;
 let skorP = 0, skorE = 0;
+let jeda = 90;              // hitung mundur 3-2-1 di awal tiap ronde
+let sisa = 90 * 60;         // waktu match: 90 detik
+const parts = [];           // partikel: jejak api bola + ledakan kena jaring
+function sembur(x, y, n, warna) {
+  for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4 - 1, umur: 0, max: 26 + Math.random() * 18, warna });
+}
 let pilih = false;   // jeda pilih kartu setelah satu jaring jebol
+let spanduk = null;  // tulisan besar heboh sesaat: { teks, warna, t }
+// Suara sintesis WebAudio — tanpa berkas sampel: tendangan, kena jaring, gol, sorak, akhir match.
+let AC = null;
+function nyalakanAudio() {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { /* diam saja */ }
+}
+function nada(f0, f1, dur, tipe, vol, tunda) {
+  if (!AC) return;
+  const t = AC.currentTime + (tunda || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = tipe || 'sine';
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  g.gain.setValueAtTime(vol || 0.2, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+}
+function desis(dur, vol, tunda) {
+  if (!AC) return;
+  const t = AC.currentTime + (tunda || 0);
+  const len = Math.floor(AC.sampleRate * dur);
+  const buf = AC.createBuffer(1, len, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f).connect(g).connect(AC.destination); src.start(t);
+}
+function bunyiTendang(m) {
+  if (!AC || frame - (m.suara || -99) < 10) return;
+  m.suara = frame;
+  nada(150, 45, 0.12, 'sine', 0.5); desis(0.06, 0.12);
+}
+function bunyiGol(menang) {
+  if (!AC) return;
+  nada(392, 392, 0.12, 'triangle', 0.25); nada(523, 523, 0.12, 'triangle', 0.25, 0.1); nada(659, 659, 0.22, 'triangle', 0.3, 0.2);
+  desis(0.9, menang ? 0.22 : 0.12, 0.15);   // sorak kerumunan dari desis tersaring
+  nada(500, 950, 0.28, 'sawtooth', 0.06, 0.2); nada(420, 800, 0.24, 'sawtooth', 0.05, 0.45);   // teriakan "huu!" ala orang hutan
+}
+function bunyiAkhir(hasil) {
+  if (!AC) return;
+  if (hasil > 0) { nada(523, 523, 0.14, 'triangle', 0.25); nada(659, 659, 0.14, 'triangle', 0.25, 0.13); nada(784, 784, 0.3, 'triangle', 0.3, 0.26); desis(1.1, 0.2, 0.2); }
+  else if (hasil < 0) { nada(392, 392, 0.16, 'triangle', 0.22); nada(330, 330, 0.16, 'triangle', 0.22, 0.15); nada(262, 240, 0.34, 'triangle', 0.22, 0.3); }
+  else { nada(440, 440, 0.16, 'triangle', 0.22); nada(440, 440, 0.24, 'triangle', 0.22, 0.18); }
+}
 const KARTU = [
   { nama: 'Kaki Kilat', efek: 'Lari 15% lebih cepat' },
   { nama: 'Tendang Besi', efek: 'Tendangan 15% lebih keras' },
@@ -52,12 +112,19 @@ function resetRonde() {
   B.x = 320; B.y = 180; B.vx = 0; B.vy = 0; B.umur = 0;
   NETR.hp = NETR.max; NETR.latch = false; NETL.hp = NETL.max; NETL.latch = false;
   P.x = 120; P.y = GROUND; P.vy = 0; E.x = 520; E.y = GROUND; E.vy = 0;
+  jeda = 90;
+}
+function resetMatch() {
+  skorP = 0; skorE = 0; over = false; sisa = 90 * 60;
+  P.s = 3.2; P.kuat = 1; E.s = 2.2; E.kuat = 0.75;
+  NETL.max = 3; NETR.max = 3;
+  resetRonde();
 }
 
 const keys = {};
 addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-addEventListener('keydown', e => { if (pilih && ['1', '2', '3'].includes(e.key)) pilihKartu(+e.key - 1); });
+addEventListener('keydown', e => { nyalakanAudio(); if (pilih && ['1', '2', '3'].includes(e.key)) pilihKartu(+e.key - 1); });
 // Tombol sentuh untuk HP: kiri/kanan di kiri bawah, jatuh/lompat di kanan bawah.
 const BTN = [
   { k: 'a', x: 14, label: '◀' }, { k: 'd', x: 74, label: '▶' },
@@ -70,6 +137,7 @@ function posisi(e) {
 }
 function tombolDi(p) { return BTN.find(b => p.x >= b.x && p.x <= b.x + 52 && p.y >= 292 && p.y <= 344); }
 cv.addEventListener('pointerdown', e => {
+  nyalakanAudio();
   e.preventDefault();
   const p = posisi(e);
   if (pilih) {
@@ -89,6 +157,7 @@ function pad() {
 function tendang(m, dir) {
   const dx = B.x - m.x, dy = B.y - (m.y - 42), d = Math.hypot(dx, dy) || 1;
   if (d >= 68) return;
+  bunyiTendang(m);
   m.kickT = 8; m.kickX = dx / d; m.kickY = dy / d;
   const k = m.kuat || 1;
   if (B.y < m.y - 58) { B.vy = -12 * k; B.vx = dir * 4 * k; }
@@ -132,10 +201,13 @@ function kenaJaring(net, dariKiri, nama) {
   const inMouth = dalamX && B.y > net.y0 + POST_R && B.y < net.y1 - POST_R;
   if (inMouth && !net.latch) {
     net.latch = true;
+    sembur(net.front, B.y, 22, '#f80');
     const panas = Math.floor(B.umur / 300) >= 2;   // bola fase bakar akhir: kerusakan ganda
     net.hp -= panas ? 2 : 1;
     if (net.hp <= 0) {
       if (dariKiri) skorP++; else skorE++;
+      spanduk = { teks: dariKiri ? 'GOL!' : 'KEBOBOLAN!', warna: dariKiri ? '#ffd23f' : '#ff5a5a', t: 0 };
+      bunyiGol(dariKiri);
       if (dariKiri) {
         pilih = true;
         info.textContent = 'JARING ' + nama + ' JEBOL' + (panas ? ' TERBAKAR PANAS' : '') + ' — skor Anda ' + skorP + ' : ' + skorE + ' Musuh. Pilih kartu Anda (klik atau tekan 1/2/3).';
@@ -147,7 +219,7 @@ function kenaJaring(net, dariKiri, nama) {
       }
     } else {
       B.x = net.front + (dariKiri ? -B.r - 1 : B.r + 1);
-      B.vx = (dariKiri ? -1 : 1) * Math.abs(B.vx) * 0.8;
+      B.vx = (dariKiri ? -1 : 1) * Math.abs(B.vx) * 0.95;   // pantulan tali gawang: bola mental kuat, main tidak berhenti
       info.textContent = 'Kena jaring ' + nama + (panas ? ' — bola panas membakar lebih dalam!' : '') + ' Daya tahannya tersisa ' + net.hp + '.';
     }
   }
@@ -155,9 +227,17 @@ function kenaJaring(net, dariKiri, nama) {
   if (jauh) net.latch = false;
 }
 function step() {
-  if (over || pilih) return;
+  if (pilih) return;
+  if (keys.r) { keys.r = false; resetMatch(); info.textContent = 'Match diulang dari awal.'; }
+  if (over) return;
   frame++;
-  if (keys.r) { keys.r = false; skorP = 0; skorE = 0; resetRonde(); info.textContent = 'Skor diulang dari nol.'; }
+  if (jeda > 0) { jeda--; return; }
+  if (--sisa <= 0) {
+    over = true;
+    bunyiAkhir(skorP === skorE ? 0 : skorP > skorE ? 1 : -1);
+    info.textContent = 'WAKTU HABIS — skor akhir Anda ' + skorP + ' : ' + skorE + ' Musuh. Tekan R untuk main lagi.';
+    return;
+  }
   const g = pad();
   let ax = 0, jump = false, drop = false;
   if (g) {
@@ -178,6 +258,13 @@ function step() {
   if (B.x > cv.width - B.r) { B.x = cv.width - B.r; B.vx = -Math.abs(B.vx); }
   tendang(P, 1);
   tendang(E, -1);
+  // Jejak api bola: bara jatuh mengikuti gravitasi lalu padam.
+  if (Math.abs(B.vx) + Math.abs(B.vy) > 3) parts.push({ x: B.x, y: B.y, vx: (Math.random() - 0.5) * 0.6, vy: 0.4, umur: 0, max: 20 + Math.random() * 12, warna: '#f80' });
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.vy += 0.15; p.x += p.vx; p.y += p.vy;
+    if (++p.umur >= p.max || p.y > GROUND) parts.splice(i, 1);
+  }
   kenaTiang();
   for (const net of [NETR, NETL]) {
     const dalamX = B.x > Math.min(net.x, net.front) && B.x < Math.max(net.x, net.front);
@@ -193,6 +280,18 @@ function step() {
   // TODO (Fangolier): kartu, stat, trait, batch match.
 }
 function gambarJaring(net, dariKiri) {
+  if (siap('gawang')) {
+    const tahap = net.hp <= 0 ? 2 : net.hp / net.max > 0.66 ? 0 : net.hp / net.max > 0.33 ? 1 : 2;
+    const y = GROUND - 146;
+    if (dariKiri) {   // jaring kanan: aset dibalik, tiang di sisi mulut
+      cx.save(); cx.translate(net.front - 8, y); cx.scale(-1, 1);
+      cx.drawImage(IMG.gawang, tahap * CELL, 0, CELL, CELL, -150, 0, 150, 150);
+      cx.restore();
+    } else {          // jaring kiri: tiang rata kanan di sisi mulut
+      cx.drawImage(IMG.gawang, tahap * CELL, 0, CELL, CELL, net.front + 8 - 150, y, 150, 150);
+    }
+    return;
+  }
   const x = Math.min(net.x, net.front);
   cx.fillStyle = '#c33'; cx.globalAlpha = 0.35 + 0.65 * (net.hp / net.max);
   cx.fillRect(x, net.y0, 20, net.y1 - net.y0); cx.globalAlpha = 1;
@@ -224,10 +323,10 @@ function gambarPemain(m) {
 function gambarBola() {
   if (siap('bola')) {
     const fase = Math.min(3, Math.floor(B.umur / 300));
-    cx.drawImage(IMG.bola, fase * CELL, 0, CELL, CELL, B.x - 29, B.y - 29, 58, 58);
+    cx.drawImage(IMG.bola, fase * CELL, 0, CELL, CELL, B.x - 22, B.y - 22, 44, 44);
     if (siap('api')) {
       const f = Math.floor(frame / 8) % 4;
-      cx.drawImage(IMG.api, f * CELL, 0, CELL, CELL, B.x - 38, B.y - 38, 76, 76);
+      cx.drawImage(IMG.api, f * CELL, 0, CELL, CELL, B.x - 29, B.y - 29, 58, 58);
     }
     return;
   }
@@ -250,7 +349,8 @@ function gambarPilih() {
 }
 function draw() {
   cx.clearRect(0, 0, cv.width, cv.height);
-  cx.fillStyle = '#2e4a2e'; cx.fillRect(0, GROUND, cv.width, cv.height - GROUND);
+  if (siap('bg')) cx.drawImage(IMG.bg, 0, 0, cv.width, cv.height);
+  else { cx.fillStyle = '#1a2b1a'; cx.fillRect(0, 0, cv.width, GROUND); cx.fillStyle = '#2e4a2e'; cx.fillRect(0, GROUND, cv.width, cv.height - GROUND); }
   gambarJaring(NETR, true);
   gambarJaring(NETL, false);
   gambarPemain(P);
@@ -258,7 +358,45 @@ function draw() {
   cx.fillStyle = '#eee'; cx.font = 'bold 20px system-ui'; cx.textAlign = 'center';
   cx.fillText(skorP + ' : ' + skorE, cv.width / 2, 28);
   cx.font = '11px system-ui'; cx.fillText('ANDA — MUSUH', cv.width / 2, 44);
+  cx.font = 'bold 13px system-ui'; cx.textAlign = 'right';
+  cx.fillText(Math.max(0, Math.ceil(sisa / 60)) + ' dtk', cv.width - 10, 24);
+  cx.textAlign = 'center';
+  for (const p of parts) {
+    cx.globalAlpha = 1 - p.umur / p.max;
+    cx.fillStyle = p.warna; cx.beginPath(); cx.arc(p.x, p.y, 3, 0, 7); cx.fill();
+  }
+  cx.globalAlpha = 1;
   gambarBola();
+  if (jeda > 0 && !over) {
+    cx.fillStyle = '#fff'; cx.font = 'bold 54px system-ui'; cx.textAlign = 'center';
+    cx.fillText(jeda > 30 ? String(Math.ceil((jeda - 30) / 30) + 1) : 'MULAI!', cv.width / 2, 170);
+  }
+  if (spanduk) {
+    spanduk.t++;
+    const masuk = Math.min(1, spanduk.t / 9);
+    const skala = 1 + 0.35 * (1 - masuk) + (spanduk.t % 6 < 3 ? 0.02 : 0);   // membesar memantul, lalu bergetar halus
+    cx.save();
+    cx.translate(cv.width / 2, 120);
+    cx.scale(skala, skala);
+    cx.globalAlpha = spanduk.t > 58 ? Math.max(0, 1 - (spanduk.t - 58) / 16) : 1;
+    cx.font = 'bold 64px system-ui'; cx.textAlign = 'center';
+    cx.lineWidth = 10; cx.strokeStyle = 'rgba(0,0,0,0.75)';
+    cx.strokeText(spanduk.teks, 0, 0);
+    cx.fillStyle = spanduk.warna;
+    cx.fillText(spanduk.teks, 0, 0);
+    cx.restore();
+    cx.globalAlpha = 1;
+    if (spanduk.t > 74) spanduk = null;
+  }
+  if (over) {
+    cx.fillStyle = 'rgba(0,0,0,0.72)'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.fillStyle = '#fff'; cx.font = 'bold 40px system-ui'; cx.textAlign = 'center';
+    cx.fillText(skorP > skorE ? 'ANDA MENANG' : skorP < skorE ? 'ANDA KALAH' : 'SERI', cv.width / 2, 160);
+    cx.font = 'bold 22px system-ui';
+    cx.fillText('Skor akhir ' + skorP + ' : ' + skorE, cv.width / 2, 200);
+    cx.font = '14px system-ui'; cx.fillStyle = '#bbb';
+    cx.fillText('Tekan R untuk main lagi', cv.width / 2, 232);
+  }
   if (!pilih) for (const b of BTN) {
     cx.fillStyle = sentuh[b.k] ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)';
     cx.fillRect(b.x, 292, 52, 52);
