@@ -43,7 +43,7 @@ gender: L→male, P→female</pre>
 function jalankan(){
   const fhir = {
     resourceType: "Patient",
-    identifier: [{ system: "https://fhir.kemkes.go.id/id/ktp", value: document.getElementById('nik').value }],
+    identifier: [{ system: "https://fhir.kemkes.go.id/id/nik", value: document.getElementById('nik').value }],
     name: [{ text: document.getElementById('nama').value }],
     gender: document.getElementById('jk').value === 'L' ? 'male' : 'female',
     birthDate: document.getElementById('lahir').value
