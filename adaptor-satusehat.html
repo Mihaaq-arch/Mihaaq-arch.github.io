@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contoh Adaptor SatuSehat — Mihaaq</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#07070d;color:#e4e4ef;font-family:ui-monospace,Menlo,monospace}pre{white-space:pre-wrap;word-break:break-word}</style>
+</head>
+<body class="min-h-screen p-6">
+<main class="max-w-4xl mx-auto">
+  <p class="text-xs tracking-widest text-indigo-400">CONTOH INTERAKTIF · DATA DUMMY</p>
+  <h1 class="text-2xl font-bold mt-2">Adaptor SatuSehat</h1>
+  <p class="text-sm text-zinc-400 mt-2">Adaptor adalah jembatan pengarah: ambil data dari SIMRS, ubah ke format FHIR, kirim ke SatuSehat, catat hasilnya. Mesinnya tetap — yang berubah per RS hanya config mapping-nya.</p>
+
+  <div class="grid md:grid-cols-2 gap-4 mt-6">
+    <section class="border border-zinc-800 rounded p-4 bg-zinc-950">
+      <h2 class="text-sm text-indigo-300 mb-2">1 · DATA SIMRS (EDITABLE)</h2>
+      <label class="block text-xs mt-2">NIK (no_ktp)<input id="nik" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 mt-1" value="7371000000000001"></label>
+      <label class="block text-xs mt-2">Nama (nm_pasien)<input id="nama" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 mt-1" value="Contoh Pasien"></label>
+      <label class="block text-xs mt-2">Tanggal lahir (tgl_lahir)<input id="lahir" type="date" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 mt-1" value="1990-05-12"></label>
+      <label class="block text-xs mt-2">Jenis kelamin (jns_kelamin)
+        <select id="jk" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 mt-1"><option>L</option><option>P</option></select></label>
+      <h2 class="text-sm text-indigo-300 mt-5 mb-2">CONFIG PER RS</h2>
+      <pre class="text-xs text-zinc-400">kolom: no_ktp→NIK, nm_pasien→name,
+tgl_lahir→birthDate, jns_kelamin→gender
+gender: L→male, P→female</pre>
+      <button onclick="jalankan()" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-500 rounded py-2 text-sm">Jalankan Adaptor →</button>
+    </section>
+
+    <section class="border border-zinc-800 rounded p-4 bg-zinc-950">
+      <h2 class="text-sm text-indigo-300 mb-2">2 · RESOURCE FHIR (HASIL MAPPING)</h2>
+      <pre id="fhir" class="text-xs text-zinc-300 min-h-40">Klik “Jalankan Adaptor”.</pre>
+      <h2 class="text-sm text-indigo-300 mt-5 mb-2">3 · HASIL KIRIM (SIMULASI)</h2>
+      <pre id="hasil" class="text-xs text-emerald-300">—</pre>
+    </section>
+  </div>
+
+  <p class="text-xs text-zinc-500 mt-6">Catatan: ini simulasi di browser Anda. Tidak ada data yang benar-benar dikirim ke SatuSehat. Adaptor nyata baru bekerja setelah ditancapkan ke SIMRS di satu ujung dan SatuSehat di ujung lainnya.</p>
+  <p class="text-xs mt-2"><a class="text-indigo-400 underline" href="index.html">← Kembali ke beranda</a></p>
+</main>
+<script>
+function jalankan(){
+  const fhir = {
+    resourceType: "Patient",
+    identifier: [{ system: "https://fhir.kemkes.go.id/id/ktp", value: document.getElementById('nik').value }],
+    name: [{ text: document.getElementById('nama').value }],
+    gender: document.getElementById('jk').value === 'L' ? 'male' : 'female',
+    birthDate: document.getElementById('lahir').value
+  };
+  document.getElementById('fhir').textContent = JSON.stringify(fhir, null, 2);
+  document.getElementById('hasil').textContent = JSON.stringify({ status: "diterima (simulasi)", id: "satusehat-123" }, null, 2);
+}
+</script>
+</body>
+</html>
