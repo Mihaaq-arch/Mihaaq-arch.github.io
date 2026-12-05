@@ -46,7 +46,7 @@ body{background:#050508}
       <button id="presetFee" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-indigo-400/60 bg-indigo-500/15 text-white">Fee split — hospital</button>
       <button id="presetRental" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-white/15 text-neutral-400 hover:border-white/40 hover:text-white">Owner statement — short-term rental</button>
     </div>
-    <p class="mt-3 max-w-2xl text-xs leading-relaxed text-neutral-500">A preset only changes the labels and the invented demo numbers — the engine underneath is the same. Rental: gross booking revenue 10,000, split platform 15% → operations 15% → management 20% → owner 50%, the owner share then divided per unit (Unit A 60 / Unit B 40 by occupied nights).</p>
+    <p class="mt-3 max-w-2xl text-xs leading-relaxed text-neutral-500">A preset only changes the labels and the invented demo numbers — the engine underneath is the same. Rental: gross booking revenue $10,000, split platform 15% → operations 15% → management 20% → owner 50%, the owner share then divided per unit (Unit A 60 / Unit B 40 by occupied nights).</p>
     <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
       <div class="flex flex-wrap gap-2" role="group" aria-label="Pool mode">
         <button id="modePct" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition">Revenue × %</button>
@@ -54,7 +54,7 @@ body{background:#050508}
       </div>
       <div class="mt-5 flex flex-wrap items-end gap-6">
         <div id="revWrap">
-          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="revenue">Total revenue</label>
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="revenue">Total revenue (USD)</label>
           <input id="revenue" type="number" min="0" step="any" class="num mt-2 block w-48 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
         </div>
         <div id="pctWrap">
@@ -62,12 +62,12 @@ body{background:#050508}
           <input id="poolPct" type="number" min="0" step="any" class="num mt-2 block w-28 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
         </div>
         <div id="directWrap" class="hidden">
-          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="poolDirect">Pool amount</label>
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="poolDirect">Pool amount (USD)</label>
           <input id="poolDirect" type="number" min="0" step="any" class="num mt-2 block w-48 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
         </div>
         <div>
           <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Pool to divide</p>
-          <p id="poolFigure" class="num mt-1 font-mono text-3xl font-semibold text-white">0.00</p>
+          <p id="poolFigure" class="num mt-1 font-mono text-3xl font-semibold text-white">$0.00</p>
         </div>
       </div>
       <div class="mt-6 max-w-md">
@@ -155,7 +155,7 @@ function countRecipients(list){let t=0;(list||state.tree).forEach(n=>{t+=n.recip
 function showCapNote(){const el=document.getElementById('capNote');if(el){el.classList.remove('hidden');el.scrollIntoView({behavior:'smooth',block:'center'});}}
 
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
-const fmtM=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtM=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtP=v=>{const s=(Math.round(v*100)/100).toString();return s;};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
