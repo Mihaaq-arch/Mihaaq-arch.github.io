@@ -32,8 +32,9 @@ body{background:#050508}
 <main class="relative mx-auto max-w-5xl px-6 pb-8">
   <section class="pt-16 sm:pt-20">
     <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">Interactive app</p>
+    <p class="mt-3"><span class="rounded-full border border-amber-300/40 bg-amber-400/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-200">Demo</span></p>
     <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">Pool Split</h1>
-    <p class="mt-5 max-w-2xl leading-relaxed text-neutral-400">A payroll-style distribution, run as the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="pattern.html">pattern</a>: one pool, a percentage scheme tree, recipients at the leaves, and a check gate that must read difference 0. This is the same structure proven in the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="case-fee-split.html">fee-split case study</a> — here it is software, with a demo preset of invented round numbers. Edit anything; every figure recalculates instantly.</p>
+    <p class="mt-5 max-w-2xl leading-relaxed text-neutral-400">A payroll-style distribution, run as the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="pattern.html">pattern</a>: one pool, a percentage scheme tree, recipients at the leaves, and a check gate that must read difference 0. This is the same structure proven in the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="case-fee-split.html">fee-split case study</a> — here it is software, with two demo presets of invented round numbers: a hospital fee split and a short-term-rental owner statement. Edit anything; every figure recalculates instantly. This public page is a demonstration: CSV export is disabled and recipients are capped at 10 in total — the licensed full version is described at the bottom of this page.</p>
     <p class="mt-3 max-w-2xl rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-5 py-3 text-sm leading-relaxed text-indigo-200">Runs 100% locally in your browser. No backend, no account — your numbers are never sent or stored, and nothing leaves this page.</p>
   </section>
 
@@ -41,6 +42,11 @@ body{background:#050508}
 
   <section class="mt-10">
     <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">01</span>The pool</h2>
+    <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Demo preset">
+      <button id="presetFee" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-indigo-400/60 bg-indigo-500/15 text-white">Fee split — hospital</button>
+      <button id="presetRental" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-white/15 text-neutral-400 hover:border-white/40 hover:text-white">Owner statement — short-term rental</button>
+    </div>
+    <p class="mt-3 max-w-2xl text-xs leading-relaxed text-neutral-500">A preset only changes the labels and the invented demo numbers — the engine underneath is the same. Rental: gross booking revenue 10,000, split platform 15% → operations 15% → management 20% → owner 50%, the owner share then divided per unit (Unit A 60 / Unit B 40 by occupied nights).</p>
     <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
       <div class="flex flex-wrap gap-2" role="group" aria-label="Pool mode">
         <button id="modePct" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition">Revenue × %</button>
@@ -77,13 +83,15 @@ body{background:#050508}
     <p class="mt-3 max-w-2xl leading-relaxed text-neutral-400">Each node's % is relative to its parent; its <span class="text-neutral-200">effective %</span> is the product of the chain from the pool. A node holds either sub-branches or recipients — never both. <strong class="text-neutral-200">Each recipient belongs to exactly one leaf.</strong> A leaf's amount is divided among its recipients by weight.</p>
     <div id="tree" class="mt-5"></div>
     <button id="addTop" type="button" class="mt-4 rounded-full border border-white/15 px-5 py-2 text-sm font-medium text-white transition hover:border-white/40">+ Add top-level branch</button>
+    <p id="capNote" class="mt-4 hidden max-w-2xl rounded-xl border border-amber-300/30 bg-amber-400/10 px-5 py-3 text-sm leading-relaxed text-amber-200">Demo limit reached: this public demo is capped at 10 recipients in total. The licensed full version has no recipient cap.</p>
   </section>
 
   <section class="mt-12">
     <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">03</span>Payment list</h2>
     <p class="mt-3 max-w-2xl leading-relaxed text-neutral-400">Every recipient, with the full scheme path and the share of the pool they end with. Select a row to trace it in section 04.</p>
     <div id="paylist" class="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03]"></div>
-    <button id="exportCsv" type="button" class="mt-4 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200">Download payment list (CSV)</button>
+    <button id="exportCsv" type="button" disabled class="mt-4 cursor-not-allowed rounded-full bg-white/40 px-6 py-2.5 text-sm font-semibold text-black/60">Download payment list (CSV)</button>
+    <p class="mt-2 text-xs leading-relaxed text-neutral-500">Export is available in the licensed full version.</p>
   </section>
 
   <section class="mt-12">
@@ -96,13 +104,20 @@ body{background:#050508}
     <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-neutral-400">This app is the pattern in its clean form. If your actual scheme has exceptions, unwritten adjustments, or a difference nobody can explain, that is the diagnostic's work — see the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="pattern.html">pattern page</a> or read the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="case-fee-split.html">case study</a>.</p>
   </section>
 
+  <section class="mt-8 rounded-2xl border border-indigo-400/25 bg-gradient-to-b from-indigo-500/10 to-transparent p-7">
+    <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-indigo-300/80">Full version</p>
+    <h2 class="mt-3 text-xl font-semibold text-white">Licensed per person — and still fully local</h2>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">The full version of Pool Split is licensed to one person and runs the same way this demo does: 100% locally in your browser, with your own data — nothing is sent or stored anywhere. It adds CSV import and export of the payment list, and removes this demo's 10-recipient cap.</p>
+    <p class="mt-4 text-sm text-neutral-400">Contact: via <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="https://www.upwork.com">Upwork</a> (profile: Mihaaq) or email <span class="font-mono text-[13px] text-neutral-200">mihaaq.arch@gmail.com</span></p>
+  </section>
+
   <footer class="border-t border-white/5 py-10 text-center font-mono text-xs text-neutral-600">© Mihaaq. Case material is anonymized and published with permission.</footer>
 </main>
 <script>
 let seq=0; const nid=()=>'n'+(++seq), rid=()=>'r'+(++seq);
 function N(name,pct,children,recipients){return{id:nid(),name:name,pct:pct,children:children||[],recipients:recipients||[]};}
 function R(name,weight){return{id:rid(),name:name,weight:weight};}
-const state={
+function feeSplitPreset(){return{
   mode:'percent', revenue:200000, poolPct:15, poolDirect:30000,
   remainderName:'Institution / unallocated',
   tree:[
@@ -116,8 +131,28 @@ const state={
     ]),
     N('Support pool',25,[],[R('Support team',1)])
   ]
-};
+};}
+function rentalPreset(){return{
+  mode:'direct', revenue:10000, poolPct:100, poolDirect:10000,
+  remainderName:'Unallocated',
+  tree:[
+    N('Platform fees',15,[],[R('Platform — booking site',1)]),
+    N('Operations',15,[],[R('Operations — cleaning & linen',1)]),
+    N('Management fee',20,[],[R('Property manager',1)]),
+    N('Owner share',50,[
+      N('Unit A',60,[],[R('Owner — Unit A',1)]),
+      N('Unit B',40,[],[R('Owner — Unit B',1)])
+    ])
+  ]
+};}
+const PRESETS={feesplit:feeSplitPreset, rental:rentalPreset};
+let state=PRESETS.feesplit();
 let selectedRec=null, lastRecs=[], lastValid=true;
+
+// Demo build limits: this public demo caps recipients and disables CSV export.
+const DEMO_RECIPIENT_CAP=10;
+function countRecipients(list){let t=0;(list||state.tree).forEach(n=>{t+=n.recipients.length+countRecipients(n.children);});return t;}
+function showCapNote(){const el=document.getElementById('capNote');if(el){el.classList.remove('hidden');el.scrollIntoView({behavior:'smooth',block:'center'});}}
 
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
 const fmtM=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -323,7 +358,7 @@ treeEl.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b)return;
   const a=b.dataset.action,id=b.dataset.id;
   if(a==='add-child'){const n=findNode(id);if(!n)return;n.recipients=[];n.children.push(N('New branch',50));renderAll();}
-  else if(a==='add-rec'){const n=findNode(id);if(!n)return;n.recipients.push(R('New recipient',1));renderAll();}
+  else if(a==='add-rec'){const n=findNode(id);if(!n)return;if(countRecipients()>=DEMO_RECIPIENT_CAP){showCapNote();return;}n.recipients.push(R('New recipient',1));renderAll();}
   else if(a==='del-node'){if(selectedRec&&!JSON.stringify(state.tree).includes(selectedRec))selectedRec=null;removeNode(id);renderAll();}
   else if(a==='del-rec'){const n=findNode(b.dataset.node);if(!n)return;n.recipients=n.recipients.filter(x=>x.id!==id);if(selectedRec===id)selectedRec=null;renderAll();}
   else if(a==='trace'){selectedRec=id;update();}
@@ -346,21 +381,29 @@ function syncMode(){
 }
 document.getElementById('modePct').addEventListener('click',()=>{state.mode='percent';syncMode();update();});
 document.getElementById('modeDirect').addEventListener('click',()=>{state.mode='direct';syncMode();update();});
+const presetBtnOn='rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-indigo-400/60 bg-indigo-500/15 text-white';
+const presetBtnOff='rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-white/15 text-neutral-400 hover:border-white/40 hover:text-white';
+function loadPreset(name){
+  state=PRESETS[name]();
+  selectedRec=null;
+  document.getElementById('presetFee').className=name==='feesplit'?presetBtnOn:presetBtnOff;
+  document.getElementById('presetRental').className=name==='rental'?presetBtnOn:presetBtnOff;
+  document.getElementById('revenue').value=state.revenue;
+  document.getElementById('poolPct').value=state.poolPct;
+  document.getElementById('poolDirect').value=state.poolDirect;
+  document.getElementById('remainderName').value=state.remainderName;
+  syncMode();
+  renderAll();
+}
+document.getElementById('presetFee').addEventListener('click',()=>loadPreset('feesplit'));
+document.getElementById('presetRental').addEventListener('click',()=>loadPreset('rental'));
 document.getElementById('revenue').addEventListener('input',e=>{state.revenue=e.target.value;update();});
 document.getElementById('poolPct').addEventListener('input',e=>{state.poolPct=e.target.value;update();});
 document.getElementById('poolDirect').addEventListener('input',e=>{state.poolDirect=e.target.value;update();});
 document.getElementById('remainderName').addEventListener('input',e=>{state.remainderName=e.target.value||'Remainder';update();});
 
-document.getElementById('exportCsv').addEventListener('click',()=>{
-  const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  let csv='Recipient,Scheme path,Effective % of pool,Amount\n';
-  lastRecs.forEach(r=>{csv+=[q(r.name),q(r.path),(Math.round(r.effPct*100)/100).toFixed(2),r.amount.toFixed(2)].join(',')+'\n';});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='pool-split-payment-list.csv';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-});
+// Demo build: CSV export is intentionally disabled in this public demo —
+// the button above is rendered disabled. Exporting is a licensed-full-version feature.
 
 document.getElementById('revenue').value=state.revenue;
 document.getElementById('poolPct').value=state.poolPct;
