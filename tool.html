@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portion-tree tool — see how a pool divides</title>
+<title>Portion-tree tool - see how a pool divides</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ input[type=range]{accent-color:#818cf8}
   <section class="pt-16 sm:pt-20">
     <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">Interactive tool</p>
     <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">Portion tree</h1>
-    <p class="mt-5 max-w-2xl leading-relaxed text-neutral-400">One pool, split through branches. Move the sliders — each leaf updates instantly. Runs locally in your browser; your numbers are never sent or stored.</p>
+    <p class="mt-5 max-w-2xl leading-relaxed text-neutral-400">One pool, split through branches. Move the sliders - each leaf updates instantly. Runs locally in your browser; your numbers are never sent or stored.</p>
   </section>
 
   <section class="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
@@ -83,7 +83,7 @@ function render(){
     });
   });
   L.innerHTML=out;
-  document.getElementById('check').textContent=`Check: sum of leaves ${total.toFixed(2)} — difference from pool ${(total-pool).toFixed(2)}`;
+  document.getElementById('check').textContent=`Check: sum of leaves ${total.toFixed(2)} - difference from pool ${(total-pool).toFixed(2)}`;
 }
 document.addEventListener('input',render); render();
 </script>
