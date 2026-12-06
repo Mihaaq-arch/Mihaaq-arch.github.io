@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handover Check - money in = money recorded = money deposited</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}</script>
+<style>
+body{background:#050508}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 40%,transparent 100%)}
+.glow{background:radial-gradient(ellipse 55% 40% at 50% -5%,rgba(129,140,248,.25),rgba(167,139,250,.08) 45%,transparent 70%)}
+.num{font-variant-numeric:tabular-nums}
+</style></head>
+<body class="font-sans text-neutral-300 antialiased selection:bg-indigo-500/30">
+<div class="pointer-events-none fixed inset-0 grid-bg"></div>
+<div class="pointer-events-none fixed inset-x-0 top-0 h-[420px] glow"></div>
+
+<header class="relative sticky top-0 z-10 border-b border-white/5 bg-[#050508]/80 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
+    <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+      <a class="transition hover:text-white" href="index.html">Home</a>
+      <a class="transition hover:text-white" href="case-fee-split.html">Case study</a>
+      <a class="transition hover:text-white" href="pattern.html">Pattern</a>
+      <a class="transition hover:text-white" href="tool.html">Tool</a>
+      <a class="transition hover:text-white" href="poolsplit.html">Pool Split</a>
+      <a class="transition hover:text-white" href="schemetree.html">Scheme Tree</a>
+      <a class="text-white" href="handover.html">Handover Check</a>
+    </div>
+  </nav>
+</header>
+
+<main class="relative mx-auto max-w-5xl px-6 pb-8">
+  <section class="pt-16 sm:pt-20">
+    <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">Interactive demo</p>
+    <p class="mt-3"><span class="rounded-full border border-amber-300/40 bg-amber-400/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-200">Demo</span></p>
+    <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">Handover Check</h1>
+    <p class="mt-5 max-w-2xl leading-relaxed text-neutral-400">Two small machines from a cashier handover flow, with dummy figures throughout. First, the reconciliation chain: receipts, the daily recap, the monthly report, and the cash, plus the three holes where money quietly stops matching. Second, the handover envelope itself: who may do what, in which state, and when it expires on its own.</p>
+    <p class="mt-3 max-w-2xl rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-5 py-3 text-sm leading-relaxed text-indigo-200">Runs 100% locally in your browser. No backend, no account - nothing is sent or stored, and nothing leaves this page.</p>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">01</span>The reconciliation chain</h2>
+    <p class="mt-3 max-w-2xl leading-relaxed text-neutral-400">Every transaction must have a receipt, and the receipt is the basis of the daily count: one receipt per item, even when several items share one visit. Paid receipts are collected into the daily recap, the recap feeds the monthly report, and the treasurer checks the recap. Toggle the dummy receipts below and watch the three periodic checks, and the three holes, react.</p>
+
+    <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
+      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Today's receipts - Cashier A</p>
+      <div id="receipts" class="mt-4 space-y-2"></div>
+      <div class="mt-6 grid gap-6 sm:grid-cols-3">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Recap total (computed)</p>
+          <p id="recapTotal" class="num mt-1 font-mono text-2xl font-semibold text-white">0.00</p>
+          <p class="mt-1 text-xs leading-relaxed text-neutral-500">Sum of the created receipts that are in the recap.</p>
+        </div>
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="monthlyIn">Monthly report total</label>
+          <input id="monthlyIn" type="number" min="0" step="any" value="780" class="num mt-2 block w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+          <button id="copyRecap" type="button" class="mt-2 rounded-full border border-white/15 px-3.5 py-1 text-xs font-medium text-white transition hover:border-white/40">Copy from recap</button>
+        </div>
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="cashIn">Cash / bank total</label>
+          <input id="cashIn" type="number" min="0" step="any" value="780" class="num mt-2 block w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+          <button id="copyCash" type="button" class="mt-2 rounded-full border border-white/15 px-3.5 py-1 text-xs font-medium text-white transition hover:border-white/40">Copy from money in</button>
+        </div>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <span class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Treasurer</span>
+        <button id="checkToggle" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition"></button>
+        <button id="resetChain" type="button" class="rounded-full border border-white/15 px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-neutral-400 transition hover:border-white/40 hover:text-white">Reset scenario</button>
+      </div>
+    </div>
+
+    <div id="holes" class="mt-5 space-y-3"></div>
+
+    <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
+      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">The three periodic checks</p>
+      <p id="checkNote" class="mt-2 hidden max-w-2xl text-sm leading-relaxed text-amber-200/90"></p>
+      <div id="checks" class="mt-4 space-y-3"></div>
+    </div>
+
+    <div class="mt-5 rounded-2xl border border-indigo-400/25 bg-gradient-to-b from-indigo-500/10 to-transparent p-6 sm:p-7 text-center">
+      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">The goal at the end of the chain</p>
+      <p id="closingLine" class="num mt-3 font-mono text-base leading-relaxed sm:text-lg"></p>
+      <p class="mt-2 text-sm text-neutral-400">Money in = money recorded = money deposited.</p>
+    </div>
+  </section>
+
+  <section class="mt-16">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">02</span>The handover envelope</h2>
+    <p class="mt-3 max-w-2xl leading-relaxed text-neutral-400">One envelope, from draft to pending to approved. The sender (Cashier A) can still withdraw it while it waits; the receiver (Treasurer) can only approve - there is no reject in this flow, so a mismatch goes back to the sender for correction, and the error burden stays with the sender. Two guards hold at all times: an empty handover cannot be submitted, and a new handover cannot start while one is still pending. A pending envelope expires on its own after 1 hour.</p>
+
+    <div class="mt-5 grid gap-5 lg:grid-cols-5">
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7 lg:col-span-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Envelope</p>
+          <span id="hoStatus" class="rounded-full border px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em]"></span>
+          <span id="hoClock" class="num ml-auto font-mono text-sm text-neutral-400"></span>
+        </div>
+        <p id="hoCorrection" class="mt-3 hidden rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-2.5 text-sm leading-relaxed text-amber-200">Correction needed: the receiver reported a mismatch. Fix the amount and submit again - the correction is the sender's job.</p>
+        <div class="mt-5 flex flex-wrap items-end gap-6">
+          <div>
+            <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="hoAmount">Amount handed over</label>
+            <input id="hoAmount" type="number" min="0" step="any" value="780" class="num mt-2 block w-48 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+          </div>
+          <p class="text-sm text-neutral-500">From <span class="text-neutral-200">Cashier A</span> to <span class="text-neutral-200">Treasurer</span></p>
+        </div>
+        <p id="hoMsg" class="mt-4 hidden rounded-xl px-4 py-2.5 font-mono text-[13px] leading-relaxed"></p>
+        <div class="mt-6">
+          <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Sender - Cashier A</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="hoSubmit" type="button" class="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-neutral-200">Submit handover</button>
+            <button id="hoWithdraw" type="button" class="rounded-full border border-white/15 px-5 py-2 text-sm font-medium text-white transition hover:border-white/40">Withdraw</button>
+          </div>
+        </div>
+        <div class="mt-6">
+          <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Receiver - Treasurer</p>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <button id="hoApprove" type="button" class="rounded-full border border-emerald-300/40 bg-emerald-400/10 px-5 py-2 text-sm font-medium text-emerald-200 transition hover:border-emerald-300/70">Approve</button>
+            <button id="hoMismatch" type="button" class="rounded-full border border-white/15 px-5 py-2 text-sm font-medium text-white transition hover:border-white/40">Found a mismatch - return to sender</button>
+            <button type="button" disabled class="cursor-not-allowed rounded-full border border-white/5 px-5 py-2 text-sm font-medium text-neutral-600">Reject</button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-neutral-500">The Reject button is shown disabled on purpose: it does not exist in this flow. The receiver's only answers are approve, or hand the envelope back to the sender for correction.</p>
+        </div>
+        <div class="mt-6">
+          <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Simulated time</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="hoTick1" type="button" class="rounded-full border border-white/15 px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-neutral-300 transition hover:border-white/40 hover:text-white">+ 1 minute</button>
+            <button id="hoTick60" type="button" class="rounded-full border border-white/15 px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-neutral-300 transition hover:border-white/40 hover:text-white">+ 1 hour</button>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7 lg:col-span-2">
+        <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500">Event log</p>
+        <ul id="hoLog" class="mt-4 space-y-2 font-mono text-[13px] leading-relaxed text-neutral-400"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mt-8 border-t border-white/5 py-10 text-center font-mono text-xs text-neutral-600">© Mihaaq. Case material is anonymized and published with permission.</footer>
+</main>
+<script>
+// Pure logic first: no DOM access in this part, so the rules can be tested headlessly.
+
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const fmtM = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtClock = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Section 01: the reconciliation chain.
+function initialReceipts() {
+  return [
+    { id: 'R-001', label: 'Lab test', amount: 150, created: true, inRecap: true },
+    { id: 'R-002', label: 'X-ray', amount: 200, created: true, inRecap: true },
+    { id: 'R-003', label: 'Consultation', amount: 100, created: true, inRecap: true },
+    { id: 'R-004', label: 'Pharmacy items', amount: 80, created: true, inRecap: true },
+    { id: 'R-005', label: 'Ultrasound', amount: 250, created: true, inRecap: true }
+  ];
+}
+
+function computeChain(receipts, monthlyTotal, cashTotal) {
+  const created = receipts.filter(r => r.created);
+  const neverCreated = receipts.filter(r => !r.created);
+  const missing = created.filter(r => !r.inRecap);
+  const moneyIn = created.reduce((a, r) => a + num(r.amount), 0);
+  const recapTotal = created.filter(r => r.inRecap).reduce((a, r) => a + num(r.amount), 0);
+  const eq = (a, b) => Math.abs(a - b) < 0.005;
+  return {
+    moneyIn: moneyIn,
+    recapTotal: recapTotal,
+    monthlyTotal: num(monthlyTotal),
+    cashTotal: num(cashTotal),
+    missing: missing,
+    neverCreated: neverCreated,
+    checkA: missing.length === 0,
+    checkB: eq(recapTotal, num(monthlyTotal)),
+    checkC: eq(num(monthlyTotal), num(cashTotal)),
+    balanced: eq(moneyIn, num(monthlyTotal)) && eq(num(monthlyTotal), num(cashTotal))
+  };
+}
+
+// Section 02: the handover state machine.
+// States: draft -> pending -> approved. From pending the sender may withdraw,
+// the receiver may approve, or a mismatch sends the envelope back to draft for
+// sender correction. A pending envelope expires after 3600 simulated seconds.
+function newHandover() {
+  return { status: 'draft', amount: 0, remainingSec: 3600, correction: false, log: ['Envelope created as a draft by Cashier A.'] };
+}
+function hoLog(h, line) { h.log.push(line); }
+
+function hoSubmit(h, amount) {
+  if (h.status === 'pending') {
+    hoLog(h, 'Submit blocked: a handover is still pending. Withdraw it, or wait for approval or expiry.');
+    return { ok: false, error: 'A handover is still pending - a new one cannot start yet.' };
+  }
+  if (!(num(amount) > 0)) {
+    hoLog(h, 'Submit blocked: the amount is 0. An empty handover cannot be submitted.');
+    return { ok: false, error: 'An empty handover cannot be submitted - set an amount above 0.' };
+  }
+  const fresh = h.status !== 'draft';
+  h.status = 'pending';
+  h.amount = num(amount);
+  h.remainingSec = 3600;
+  h.correction = false;
+  hoLog(h, (fresh ? 'New envelope submitted' : 'Handover submitted') + ' by Cashier A: ' + fmtM(h.amount) + '. State: pending. Auto-expire in 60:00.');
+  return { ok: true };
+}
+
+function hoWithdraw(h) {
+  if (h.status !== 'pending') {
+    hoLog(h, 'Withdraw ignored: only a pending handover can be withdrawn.');
+    return { ok: false, error: 'Only a pending handover can be withdrawn.' };
+  }
+  h.status = 'withdrawn';
+  hoLog(h, 'Cashier A withdrew the pending handover of ' + fmtM(h.amount) + '. State: withdrawn.');
+  return { ok: true };
+}
+
+function hoApprove(h) {
+  if (h.status !== 'pending') {
+    hoLog(h, 'Approve ignored: only a pending handover can be approved.');
+    return { ok: false, error: 'Only a pending handover can be approved.' };
+  }
+  h.status = 'approved';
+  hoLog(h, 'Treasurer approved the handover of ' + fmtM(h.amount) + '. State: approved.');
+  return { ok: true };
+}
+
+function hoMismatch(h) {
+  if (h.status !== 'pending') {
+    hoLog(h, 'Mismatch report ignored: the envelope is not with the receiver.');
+    return { ok: false, error: 'A mismatch can only be reported while the handover is pending.' };
+  }
+  h.status = 'draft';
+  h.correction = true;
+  hoLog(h, 'Treasurer found a mismatch and returned the envelope to Cashier A for correction. There is no reject in this flow; the correction is the sender\u2019s job. State: draft.');
+  return { ok: true };
+}
+
+function hoTick(h, seconds) {
+  if (h.status !== 'pending') return { ok: false, error: 'Time only runs against a pending handover.' };
+  h.remainingSec -= num(seconds);
+  if (h.remainingSec <= 0) {
+    h.remainingSec = 0;
+    h.status = 'expired';
+    hoLog(h, 'One hour passed with no approval. The handover of ' + fmtM(h.amount) + ' expired on its own. State: expired.');
+    return { ok: true, expired: true };
+  }
+  hoLog(h, 'Simulated time passed: ' + fmtClock(num(seconds)) + '. Time left before auto-expire: ' + fmtClock(h.remainingSec) + '.');
+  return { ok: true };
+}
+
+// DOM wiring. Guarded so the logic above can load without a document.
+if (typeof document !== 'undefined') {
+
+  // ----- Section 01 wiring -----
+  let receipts = initialReceipts();
+  let treasurerChecked = true;
+  const pillOn = 'rounded-full border px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider transition border-indigo-400/60 bg-indigo-500/15 text-white';
+  const pillOff = 'rounded-full border px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider transition border-white/15 text-neutral-400 hover:border-white/40 hover:text-white';
+  const pillBad = 'rounded-full border px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider transition border-red-400/50 bg-red-400/10 text-red-200';
+
+  function chainNow() {
+    return computeChain(receipts, document.getElementById('monthlyIn').value, document.getElementById('cashIn').value);
+  }
+
+  function renderChain() {
+    const c = chainNow();
+    const wrap = document.getElementById('receipts');
+    wrap.innerHTML = receipts.map((r, i) => {
+      const createdBtn = r.created
+        ? '<button type="button" data-r="' + i + '" data-t="created" class="' + pillOn + '">Created</button>'
+        : '<button type="button" data-r="' + i + '" data-t="created" class="' + pillBad + '">Never created</button>';
+      const recapBtn = !r.created
+        ? '<button type="button" disabled class="cursor-not-allowed rounded-full border border-white/5 px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-neutral-600">No trace</button>'
+        : (r.inRecap
+          ? '<button type="button" data-r="' + i + '" data-t="inRecap" class="' + pillOn + '">In recap</button>'
+          : '<button type="button" data-r="' + i + '" data-t="inRecap" class="' + pillBad + '">Not in recap</button>');
+      return '<div class="flex flex-wrap items-center gap-3 rounded-lg bg-black/30 px-4 py-2.5">'
+        + '<span class="font-mono text-xs text-neutral-500">' + r.id + '</span>'
+        + '<span class="text-sm ' + (r.created ? 'text-neutral-100' : 'text-neutral-500 line-through') + '">' + esc(r.label) + '</span>'
+        + '<span class="num font-mono text-sm text-neutral-300">' + fmtM(r.amount) + '</span>'
+        + '<span class="ml-auto flex flex-wrap gap-2">' + createdBtn + recapBtn + '</span></div>';
+    }).join('');
+
+    document.getElementById('recapTotal').textContent = fmtM(c.recapTotal);
+
+    const tgl = document.getElementById('checkToggle');
+    tgl.className = treasurerChecked ? pillOn : pillBad;
+    tgl.textContent = treasurerChecked ? 'Recap checked by treasurer' : 'Recap not checked';
+
+    const holes = [];
+    if (c.neverCreated.length) holes.push({ n: 1, text: 'Hole 1 - receipt never created: ' + c.neverCreated.map(r => r.id + ' ' + r.label).join(', ') + '. The visit was never billed, the patient left without paying, and no total in this chain can see it. No check below can catch a receipt that does not exist.' });
+    if (c.missing.length) holes.push({ n: 2, text: 'Hole 2 - receipt created but not in the recap: ' + c.missing.map(r => r.id + ' ' + r.label).join(', ') + '. The money came in, but it is not recorded in the recap, so the recap and everything built on it are short by ' + fmtM(c.missing.reduce((a, r) => a + r.amount, 0)) + '.' });
+    if (!treasurerChecked) holes.push({ n: 3, text: 'Hole 3 - recap created but not checked: the treasurer has not checked this recap, so even a real difference stays invisible. This is where money goes missing between the cashier and the treasurer.' });
+    document.getElementById('holes').innerHTML = holes.length
+      ? holes.map(h => '<div class="rounded-2xl border border-red-400/40 bg-[#1a0505]/80 px-6 py-4"><p class="font-mono text-[11px] uppercase tracking-[0.25em] text-red-300">Warning - hole ' + h.n + ' is open</p><p class="mt-2 text-sm leading-relaxed text-red-200">' + esc(h.text) + '</p></div>').join('')
+      : '<div class="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-4"><p class="text-sm leading-relaxed text-neutral-400">No holes in the current scenario. Toggle a receipt above to open one.</p></div>';
+
+    const note = document.getElementById('checkNote');
+    if (!treasurerChecked) {
+      note.classList.remove('hidden');
+      note.textContent = 'These checks are the treasurer\u2019s periodic checks. The toggle above says the recap was not checked, so in the real flow nobody would look at any of this. The demo still computes the checks, so you can see what checking would catch.';
+    } else {
+      note.classList.add('hidden');
+      note.textContent = '';
+    }
+
+    const chip = ok => ok
+      ? '<span class="rounded-full border border-emerald-300/40 bg-emerald-400/10 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-emerald-200">Pass</span>'
+      : '<span class="rounded-full border border-red-400/50 bg-red-400/10 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-red-200">Fail</span>';
+    const row = (title, ok, detail) => '<div class="flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-black/30 px-5 py-3.5"><span class="text-sm font-medium text-neutral-100">' + title + '</span><span class="ml-auto">' + chip(ok) + '</span><p class="w-full text-sm leading-relaxed text-neutral-400">' + esc(detail) + '</p></div>';
+    document.getElementById('checks').innerHTML =
+      row('Check A - every receipt is in the recap', c.checkA, c.checkA
+        ? 'All ' + receipts.filter(r => r.created).length + ' created receipts are in the recap.'
+        : 'Missing from the recap: ' + c.missing.map(r => r.id + ' ' + r.label + ' (' + fmtM(r.amount) + ')').join(', ') + '.')
+      + row('Check B - recap total = monthly report total', c.checkB, 'Recap total ' + fmtM(c.recapTotal) + ' against monthly report ' + fmtM(c.monthlyTotal) + (c.checkB ? '. They match.' : '. Difference: ' + fmtM(Math.abs(c.recapTotal - c.monthlyTotal)) + '.'))
+      + row('Check C - monthly report total = cash / bank total', c.checkC, 'Monthly report ' + fmtM(c.monthlyTotal) + ' against cash / bank ' + fmtM(c.cashTotal) + (c.checkC ? '. They match.' : '. Difference: ' + fmtM(Math.abs(c.monthlyTotal - c.cashTotal)) + '.'));
+
+    const eqSign = (a, b) => Math.abs(a - b) < 0.005
+      ? ' <span class="text-emerald-300">=</span> '
+      : ' <span class="text-red-300">&#8800;</span> ';
+    document.getElementById('closingLine').innerHTML =
+      'Money in <span class="text-white">' + fmtM(c.moneyIn) + '</span>'
+      + eqSign(c.moneyIn, c.monthlyTotal)
+      + 'Money recorded <span class="text-white">' + fmtM(c.monthlyTotal) + '</span>'
+      + eqSign(c.monthlyTotal, c.cashTotal)
+      + 'Money deposited <span class="text-white">' + fmtM(c.cashTotal) + '</span>'
+      + (c.balanced ? ' <span class="text-emerald-300">- the chain holds.</span>' : ' <span class="text-red-300">- the chain is broken.</span>');
+  }
+
+  document.getElementById('receipts').addEventListener('click', e => {
+    const b = e.target.closest('[data-r]');
+    if (!b) return;
+    const r = receipts[+b.dataset.r];
+    if (b.dataset.t === 'created') r.created = !r.created;
+    if (b.dataset.t === 'inRecap') r.inRecap = !r.inRecap;
+    renderChain();
+  });
+  document.getElementById('monthlyIn').addEventListener('input', renderChain);
+  document.getElementById('cashIn').addEventListener('input', renderChain);
+  document.getElementById('copyRecap').addEventListener('click', () => {
+    document.getElementById('monthlyIn').value = chainNow().recapTotal;
+    renderChain();
+  });
+  document.getElementById('copyCash').addEventListener('click', () => {
+    document.getElementById('cashIn').value = chainNow().moneyIn;
+    renderChain();
+  });
+  document.getElementById('checkToggle').addEventListener('click', () => { treasurerChecked = !treasurerChecked; renderChain(); });
+  document.getElementById('resetChain').addEventListener('click', () => {
+    receipts = initialReceipts();
+    treasurerChecked = true;
+    const c = computeChain(receipts, 0, 0);
+    document.getElementById('monthlyIn').value = c.recapTotal;
+    document.getElementById('cashIn').value = c.moneyIn;
+    renderChain();
+  });
+  renderChain();
+
+  // ----- Section 02 wiring -----
+  const h = newHandover();
+  const statusStyle = {
+    draft: 'border-white/20 bg-white/5 text-neutral-200',
+    pending: 'border-amber-300/40 bg-amber-400/10 text-amber-200',
+    approved: 'border-emerald-300/40 bg-emerald-400/10 text-emerald-200',
+    withdrawn: 'border-white/15 bg-white/5 text-neutral-400',
+    expired: 'border-red-400/50 bg-red-400/10 text-red-200'
+  };
+  function hoMsg(text, isError) {
+    const el = document.getElementById('hoMsg');
+    if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+    el.classList.remove('hidden');
+    el.className = 'mt-4 rounded-xl px-4 py-2.5 font-mono text-[13px] leading-relaxed ' + (isError
+      ? 'border border-red-400/40 bg-[#1a0505]/80 text-red-200'
+      : 'border border-indigo-400/25 bg-indigo-500/10 text-indigo-200');
+    el.textContent = text;
+  }
+  function renderHo() {
+    const st = document.getElementById('hoStatus');
+    st.className = 'rounded-full border px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.2em] ' + statusStyle[h.status];
+    st.textContent = 'State: ' + h.status;
+    document.getElementById('hoClock').textContent = h.status === 'pending'
+      ? 'Auto-expire in ' + fmtClock(h.remainingSec) + ' (simulated)'
+      : 'Auto-expire: 60:00 once pending';
+    document.getElementById('hoCorrection').classList.toggle('hidden', !h.correction);
+    document.getElementById('hoAmount').disabled = h.status === 'pending';
+    document.getElementById('hoLog').innerHTML = h.log.map(line => '<li class="border-l border-white/10 pl-3">' + esc(line) + '</li>').join('');
+  }
+  function act(result, okText) {
+    if (result.ok) hoMsg(okText || '', false);
+    else hoMsg(result.error, true);
+    renderHo();
+  }
+  document.getElementById('hoSubmit').addEventListener('click', () => {
+    act(hoSubmit(h, document.getElementById('hoAmount').value), 'Submitted. The envelope is now pending with the treasurer.');
+  });
+  document.getElementById('hoWithdraw').addEventListener('click', () => {
+    act(hoWithdraw(h), 'Withdrawn by the sender while it was still pending.');
+  });
+  document.getElementById('hoApprove').addEventListener('click', () => {
+    act(hoApprove(h), 'Approved. This handover is complete.');
+  });
+  document.getElementById('hoMismatch').addEventListener('click', () => {
+    act(hoMismatch(h), 'Returned to the sender for correction. There is no reject in this flow.');
+  });
+  document.getElementById('hoTick1').addEventListener('click', () => { act(hoTick(h, 60), ''); });
+  document.getElementById('hoTick60').addEventListener('click', () => { act(hoTick(h, 3600), ''); });
+  renderHo();
+}
+</script>
+</body></html>
