@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheme Tree - every absolute is a chain product</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}</script>
+<style>
+body{background:#050508}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 40%,transparent 100%)}
+.glow{background:radial-gradient(ellipse 55% 40% at 50% -5%,rgba(129,140,248,.25),rgba(167,139,250,.08) 45%,transparent 70%)}
+.num{font-variant-numeric:tabular-nums}
+.lab{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#737373}
+.stat{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;color:#d4d4d4;white-space:nowrap}
+.rel-in{width:64px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:1px 6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;color:#fff;text-align:right;outline:none}
+.rel-in:focus{border-color:rgba(129,140,248,.6)}
+.conn{width:48px;flex:none;border-top:1px solid rgba(255,255,255,.16)}
+.vconn{width:1px;height:28px;flex:none;background:rgba(255,255,255,.16)}
+.warn{color:#fbbf24;cursor:help;font-size:13px}
+</style></head>
+<body class="font-sans text-neutral-300 antialiased selection:bg-indigo-500/30">
+<div class="pointer-events-none fixed inset-0 grid-bg"></div>
+<div class="pointer-events-none fixed inset-x-0 top-0 h-[420px] glow"></div>
+
+<header class="relative sticky top-0 z-10 border-b border-white/5 bg-[#050508]/80 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
+    <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+      <a class="transition hover:text-white" href="index.html">Home</a>
+      <a class="transition hover:text-white" href="case-fee-split.html">Case study</a>
+      <a class="transition hover:text-white" href="pattern.html">Pattern</a>
+      <a class="transition hover:text-white" href="tool.html">Tool</a>
+      <a class="transition hover:text-white" href="poolsplit.html">Pool Split</a>
+      <a class="text-white" href="schemetree.html">Scheme Tree</a>
+    </div>
+  </nav>
+</header>
+
+<main class="relative mx-auto max-w-5xl px-6 pb-8">
+  <section class="pt-16 sm:pt-20">
+    <p class="font-mono text-[11px] uppercase tracking-[0.3em] text-indigo-300/80">Interactive tool</p>
+    <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">Scheme Tree</h1>
+    <p class="mt-5 max-w-2xl leading-relaxed text-neutral-400">The percentage scheme from the <a class="text-white underline decoration-indigo-400/60 underline-offset-4 hover:decoration-indigo-300" href="case-fee-split.html">fee-split case study</a>, as a working tree. The template below is anonymized - codes and percentages only, 22 codes. Every <em>absolute</em> on this page is <strong class="text-neutral-200">computed</strong> as the product of the relatives along its chain from Total; it is never copied from the source file. Edit any relative and every descendant absolute shifts with it. Where the source file's stored absolute disagrees with the computed one, the node is flagged - that disagreement is information, not an error to hide.</p>
+    <p class="mt-3 max-w-2xl rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-5 py-3 text-sm leading-relaxed text-indigo-200">Runs 100% locally in your browser. No backend, no account - your numbers are never sent or stored, and nothing leaves this page.</p>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">01</span>Controls</h2>
+    <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
+      <div class="flex flex-wrap items-end gap-6">
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="codeSel">Scheme code</label>
+          <select id="codeSel" class="mt-2 block w-72 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-white outline-none transition focus:border-indigo-400/60"></select>
+        </div>
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="totalIn">Total</label>
+          <input id="totalIn" type="number" min="0" step="any" value="100000000" class="num mt-2 block w-52 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+        </div>
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-[0.25em] text-neutral-500" for="fmtSel">Number format</label>
+          <select id="fmtSel" class="mt-2 block w-52 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-white outline-none transition focus:border-indigo-400/60">
+            <option value="intl">1,234.56 - dot decimal</option>
+            <option value="id">1.234,56 - comma decimal</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Layout">
+        <span class="lab mr-1">Layout</span>
+        <button id="layD" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition">Kandidat D · Table cards</button>
+        <button id="layB" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition">Kandidat B · Four directions</button>
+        <button id="layLR" type="button" class="rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition">Left → Right</button>
+      </div>
+      <p class="mt-3 max-w-2xl text-xs leading-relaxed text-neutral-500">The two Kandidat layouts are the renderings specified in the source template itself: D (table cards) is its recommended layout and the default here; B is the four-direction alternative. Switching layouts never changes a number - all three draw the same computed tree.</p>
+      <div id="checks" class="mt-5 rounded-xl border border-white/10 bg-black/30 px-5 py-3 font-mono text-[13px] leading-relaxed text-neutral-400"></div>
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">02</span>The tree</h2>
+    <p id="codeNote" class="mt-3 text-sm leading-relaxed text-neutral-500"></p>
+    <div class="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+      <div id="tree" class="inline-block min-w-full"></div>
+    </div>
+    <p class="mt-3 text-xs leading-relaxed text-neutral-500">REL is the share of the parent; ABS is the share of Total (the chain product); the amount is Total × ABS. Edit a REL value and press Enter - the whole subtree below it recomputes.</p>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">03</span>Your own scheme</h2>
+    <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
+      <p class="max-w-2xl text-sm leading-relaxed text-neutral-400">Load a JSON file in the same format as the template (<span class="font-mono text-[13px] text-neutral-200">{codes: [{code, note, nodes: [{pos, parent, relative, absolute}]}]}</span>) to replace the dataset with your own schemes. Export writes the current code back out - with absolutes recomputed from the relatives, including any edits you made.</p>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <label for="importIn" class="cursor-pointer rounded-full border border-white/15 px-6 py-2.5 text-sm font-medium text-white transition hover:border-white/40">Import JSON…</label>
+        <input id="importIn" type="file" accept=".json,application/json" class="hidden">
+        <button id="exportBtn" type="button" class="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200">Export this code (JSON)</button>
+        <span id="ioMsg" class="font-mono text-[13px] text-neutral-500"></span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mt-8 border-t border-white/5 py-10 text-center font-mono text-xs text-neutral-600">© Mihaaq. Case material is anonymized and published with permission.</footer>
+</main>
+
+<script>
+const EMBEDDED = {"name": "Skema Agustus 2026", "description": "Template pohon skema remun - anonim, hanya kode dan persen, tanpa nama RS, orang, atau data pasien. Absolute = produk rantai Relative dari Total. Ubah satu Relative, Absolute turunannya ikut bergeser otomatis.", "codes": [{"code": "POLI", "note": "Poliklinik", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 1.0, "absolute": 0.28}, {"pos": "Pos Remunerasi", "parent": "JP", "relative": 0.2, "absolute": 0.08}, {"pos": "Direktur", "parent": "JP", "relative": 0.05, "absolute": 0.02}, {"pos": "Struktural, STAF", "parent": "JP", "relative": 0.05, "absolute": 0.02}]}, {"code": "CS", "note": "Co-Sharing", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.2, "absolute": 0.2}, {"pos": "JP", "parent": "Total", "relative": 0.8, "absolute": 0.8}, {"pos": "IL", "parent": "JP", "relative": 0.15, "absolute": 0.12}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 1.0, "absolute": 0.12}]}, {"code": "VRI", "note": "Visit RI", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.06, "absolute": 0.0571}, {"pos": "JP", "parent": "Total", "relative": 0.94, "absolute": 0.9429000000000001}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.66}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 1.0, "absolute": 0.66}]}, {"code": "RJ", "note": "Tindakan THT, Orto, Mata DLL", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.75, "absolute": 0.21}]}, {"code": "RMD", "note": "Tindakan Rehabilitasi Medik Dilakukan Dokter", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.6, "absolute": 0.168}]}, {"code": "RMF", "note": "Tindakan Rehabilitasi Medik Dilakukan Fisioterapis", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.5, "absolute": 0.14}]}, {"code": "USGK", "note": "Tindakan USG Kandungan", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.75, "absolute": 0.21}]}, {"code": "G/P", "note": "Tindakan Gigi/Periodonti", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.5, "absolute": 0.14}]}, {"code": "MMPI", "note": "Tindakan MMPI berdasarkan penghitungan sebelumnya", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.25, "absolute": 0.25}, {"pos": "JP", "parent": "Total", "relative": 0.75, "absolute": 0.75}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.525}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 1.0, "absolute": 0.525}]}, {"code": "TP", "note": "TINDAKAN POLI/RAWAT JALAN", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.5, "absolute": 0.5}, {"pos": "JP", "parent": "Total", "relative": 0.5, "absolute": 0.5}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.35}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 1.0, "absolute": 0.35}]}, {"code": "RAD", "note": "Radiologi", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "(Pos Non-Medis)", "parent": "JP", "relative": 0.3, "absolute": 0.12}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.55, "absolute": 0.154}, {"pos": "Petugas", "parent": "IL", "relative": 0.35, "absolute": 0.098}, {"pos": "Jasa Dokter 2", "parent": "IL", "relative": 0.05, "absolute": 0.013999999999999999}, {"pos": "Ruangan", "parent": "IL", "relative": 0.05, "absolute": 0.013999999999999999}]}, {"code": "LPK", "note": "Ambil dari pembagian kertas checklist Lab", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.0, "absolute": 0.0}, {"pos": "JP", "parent": "Total", "relative": 0.0, "absolute": 0.0}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.0}, {"pos": "(Pos Non-Medis)", "parent": "JP", "relative": 0.3, "absolute": 0.0}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.25, "absolute": 0.0}, {"pos": "Petugas", "parent": "IL", "relative": 0.65, "absolute": 0.0}, {"pos": "Jasa Dokter 2", "parent": "IL", "relative": 0.05, "absolute": 0.0}, {"pos": "Ruangan", "parent": "IL", "relative": 0.05, "absolute": 0.0}]}, {"code": "LPA", "note": "Lab PA", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "(Pos Non-Medis)", "parent": "JP", "relative": 0.3, "absolute": 0.12}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.45, "absolute": 0.126}, {"pos": "Petugas", "parent": "IL", "relative": 0.45, "absolute": 0.126}, {"pos": "Jasa Dokter 2", "parent": "IL", "relative": 0.05, "absolute": 0.013999999999999999}, {"pos": "Ruangan", "parent": "IL", "relative": 0.05, "absolute": 0.013999999999999999}]}, {"code": "EKG", "note": "EKG", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.5, "absolute": 0.14}]}, {"code": "GIZI", "note": "Gizi Klinis", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 1.0, "absolute": 0.28}]}, {"code": "IGD", "note": "IGD", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.2, "absolute": 0.2}, {"pos": "JP", "parent": "Total", "relative": 0.8, "absolute": 0.8}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.56}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.6, "absolute": 0.336}]}, {"code": "Visum", "note": "Visum", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "JP", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.42}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.7, "absolute": 0.294}]}, {"code": "O-SC", "note": "Operasi SC", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "JP", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "IL", "parent": "JP", "relative": 0.8, "absolute": 0.48}, {"pos": "Dokter", "parent": "IL", "relative": 0.8, "absolute": 0.384}, {"pos": "Perawat", "parent": "IL", "relative": 0.2, "absolute": 0.096}, {"pos": "Jasa Dokter 1", "parent": "Dokter", "relative": 0.7, "absolute": 0.2688}, {"pos": "Jasa Dokter 2", "parent": "Dokter", "relative": 0.3, "absolute": 0.1152}]}, {"code": "KIR", "note": "KIR Kesehatan", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 1.0, "absolute": 0.28}]}, {"code": "RADC", "note": "Radiologi KIR CPNS, KIR HAJI", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "JP", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.28}, {"pos": "(Pos Non-Medis)", "parent": "JP", "relative": 0.3, "absolute": 0.12}, {"pos": "Jasa Dokter 1", "parent": "IL", "relative": 0.54, "absolute": 0.1512}, {"pos": "Petugas", "parent": "IL", "relative": 0.36, "absolute": 0.1008}, {"pos": "Jasa Dokter 2", "parent": "IL", "relative": 0.05, "absolute": 0.013999999999999999}, {"pos": "Ruangan", "parent": "IL", "relative": 0.05, "absolute": 0.013999999999999999}]}, {"code": "O-KA", "note": "Operasi KURRETAGE", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "JP", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "IL", "parent": "JP", "relative": 0.7, "absolute": 0.42}, {"pos": "Dokter", "parent": "IL", "relative": 0.55, "absolute": 0.231}, {"pos": "Bidan", "parent": "IL", "relative": 0.2, "absolute": 0.084}, {"pos": "Anastesi", "parent": "IL", "relative": 0.25, "absolute": 0.105}, {"pos": "Jasa Dokter 1", "parent": "Dokter", "relative": 1.0, "absolute": 0.231}, {"pos": "Jasa Dokter 2", "parent": "Anastesi", "relative": 0.7, "absolute": 0.0735}, {"pos": "Penata", "parent": "Anastesi", "relative": 0.3, "absolute": 0.0315}]}, {"code": "O-B", "note": "Operasi Bedah, Mata, Ortho", "nodes": [{"pos": "JS", "parent": "Total", "relative": 0.4, "absolute": 0.4}, {"pos": "JP", "parent": "Total", "relative": 0.6, "absolute": 0.6}, {"pos": "IL", "parent": "JP", "relative": 0.8, "absolute": 0.48}, {"pos": "Dokter", "parent": "IL", "relative": 0.8, "absolute": 0.384}, {"pos": "Perawat", "parent": "IL", "relative": 0.2, "absolute": 0.096}, {"pos": "Anastesi", "parent": "Dokter", "relative": 0.3, "absolute": 0.1152}, {"pos": "Jasa Dokter 1", "parent": "Dokter", "relative": 0.7, "absolute": 0.2688}, {"pos": "Jasa Dokter 2", "parent": "Anastesi", "relative": 0.6, "absolute": 0.0691}, {"pos": "Penata", "parent": "Anastesi", "relative": 0.4, "absolute": 0.0461}]}], "layouts": {"default": "lr (dua arah, root di tengah, cabang kiri-kanan)", "B": {"name": "Kandidat B - Empat arah", "description": "Root di tengah vertikal. JS tumbuh ke ATAS, subtree JP tumbuh ke BAWAH sebagai pohon atas-ke-bawah (tiap level menyebar menyamping). Semua kartu berbentuk sama seperti kartu leaf (sekitar 200px, tiga kolom REL/ABS/Rp diringkas dua baris).", "note": "Kelemahan yang sudah diketahui: lima leaf sebaris di tingkat terbawah membuat lebar meledak; arah atas hanya terpakai JS, jadi empat arah sebenarnya tidak seimbang untuk skema ini. Skala Pas layar 55% di mockup."}, "D": {"name": "Kandidat D - Kartu tabel (penerus Kandidat A, rekomendasi terkuat)", "description": "Grup yang punya anak daun tampil sebagai KARTU TABEL: anak daun menjadi baris di dalam kartu induknya (bukan kartu terpisah). Kolom kiri tumpukan vertikal: JS di ATAS root, JP di BAWAH root (satu kolom, sejajar tengah). Dari JP, rantai JP -> IL -> HD/DPJP tetap melebar ke kanan. Kartu yang hanya berisi satu baris anak (JP, IL) memakai header ramping satu baris 40px sehingga tinggi kartu 90px.", "metrics": {"table_card_width_px": 344, "table_card_width_A_px": 316, "abs_rp_gap_px": 68, "node_name_px": 15, "numbers_px": "13-14", "label_px": 11, "level_gap_px": 48, "sibling_gap_px": 28, "total_size_px": "1128x501", "fit_scale": "100% di kontainer 1160x600"}, "note": "Nominal Rp di tiap baris = simulasi total x Absolute."}, "shared": {"node_name_px": 15, "numbers_px": "13-14", "label_px": 11, "level_gap_px": 48, "sibling_gap_px": 28, "rp_formula": "total x Absolute"}}};
+let dataset = JSON.parse(JSON.stringify(EMBEDDED));
+let currentCode = dataset.codes[0].code;
+let total = 100000000;
+let layout = 'D';
+let fmt = 'intl';
+
+const $ = s => document.querySelector(s);
+const isLeaf = n => n.children.length === 0;
+
+function codeObj(){ return dataset.codes.find(c => c.code === currentCode) || dataset.codes[0]; }
+
+function buildTree(co){
+  const nodes = co.nodes.map(n => ({pos:n.pos, parent:n.parent, relative:+n.relative || 0,
+    stored:(n.absolute === null || n.absolute === undefined ? null : +n.absolute), children:[]}));
+  const byPos = {}; nodes.forEach(n => byPos[n.pos] = n);
+  const root = {pos:'Total', parent:null, relative:1, stored:null, children:[], computed:1};
+  nodes.forEach(n => { const p = (n.parent === 'Total') ? root : byPos[n.parent]; if(p) p.children.push(n); });
+  (function walk(n){ n.children.forEach(c => { c.computed = n.computed * c.relative; walk(c); }); })(root);
+  return root;
+}
+
+function isMismatch(n){ return n.stored !== null && Math.abs(n.stored - n.computed) > 0.0005; }
+function warnMark(n){
+  if(!isMismatch(n)) return '';
+  return ' <span class="warn" title="Stored absolute in the source file: ' + fmtPct(n.stored) + ' - computed from its relatives: ' + fmtPct(n.computed) + '. The computed value is used.">&#9650;</span>';
+}
+
+function loc(){ return fmt === 'id' ? 'id-ID' : 'en-US'; }
+function fmtAmt(x){ return x.toLocaleString(loc(), {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtPct(r){ return (r * 100).toLocaleString(loc(), {minimumFractionDigits:0, maximumFractionDigits:2}) + '%'; }
+function pctVal(r){ return String(Math.round(r * 1000000) / 10000); }
+
+function relStat(n){
+  if(n.parent === null) return '';
+  return '<span class="stat"><span class="lab">Rel</span><input class="rel-in num" data-pos="' + esc(n.pos) + '" type="number" step="any" min="0" value="' + pctVal(n.relative) + '"><span class="text-neutral-500">%</span></span>';
+}
+function absStat(n){ return '<span class="stat"><span class="lab">Abs</span><span class="num">' + fmtPct(n.computed) + '</span></span>'; }
+function rpStat(n){ return '<span class="stat"><span class="lab">Rp</span><span class="num">' + fmtAmt(total * n.computed) + '</span></span>'; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+/* ---------- Kandidat D: table cards ---------- */
+function cardD(n, fold){
+  const kids = fold === false ? [] : n.children;
+  const leafKids = kids.filter(isLeaf);
+  const intKids = kids.filter(c => !isLeaf(c));
+  const slim = leafKids.length <= 1 && intKids.length <= 1;
+  const border = isMismatch(n) ? 'border-amber-300/40' : 'border-white/10';
+  let h = '<div class="rounded-2xl border ' + border + ' bg-[#0a0a10]/90" style="width:344px;flex:none">';
+  const name = '<span class="text-[15px] font-semibold text-white">' + esc(n.pos) + warnMark(n) + '</span>';
+  const stats = '<span class="flex flex-wrap items-center gap-x-4 gap-y-1">' + relStat(n) + absStat(n) + rpStat(n) + '</span>';
+  if(slim){
+    h += '<div class="flex items-center justify-between gap-3 px-4" style="height:40px">' + name + stats + '</div>';
+  } else {
+    h += '<div class="px-4 pb-2 pt-3"><div>' + name + '</div><div class="mt-1.5">' + stats + '</div></div>';
+  }
+  leafKids.forEach(k => {
+    h += '<div class="flex items-center justify-between gap-2 border-t border-white/5 px-4 py-2">'
+       + '<span class="min-w-0 flex-1 truncate text-sm text-neutral-200" title="' + esc(k.pos) + '">' + esc(k.pos) + warnMark(k) + '</span>'
+       + '<span class="flex items-center gap-x-3">' + relStat(k) + absStat(k) + rpStat(k) + '</span></div>';
+  });
+  return h + '</div>';
+}
+function renderDNode(n){
+  const intKids = n.children.filter(c => !isLeaf(c));
+  let h = '<div class="flex items-center">' + cardD(n);
+  if(intKids.length){
+    h += '<div class="conn"></div><div class="flex flex-col" style="gap:28px">' + intKids.map(renderDNode).join('') + '</div>';
+  }
+  return h + '</div>';
+}
+function renderD(root){
+  const items = [];
+  root.children.forEach((k, i) => { items.push(renderDNode(k)); if(i === 0) items.push(cardD(root, false)); });
+  if(!root.children.length) items.push(cardD(root, false));
+  return '<div class="flex flex-col items-start" style="gap:28px">' + items.join('') + '</div>';
+}
+
+/* ---------- Kandidat B: four directions, uniform cards ---------- */
+function cardU(n){
+  const border = isMismatch(n) ? 'border-amber-300/40' : 'border-white/10';
+  let h = '<div class="rounded-2xl border ' + border + ' bg-[#0a0a10]/90 px-4 py-3" style="width:200px;flex:none">'
+      + '<div class="text-[15px] font-semibold leading-snug text-white">' + esc(n.pos) + warnMark(n) + '</div>'
+      + '<div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">' + relStat(n) + absStat(n) + '</div>'
+      + '<div class="mt-1">' + rpStat(n) + '</div></div>';
+  return h;
+}
+function renderBDown(n){
+  let h = '<div class="flex flex-col items-center">' + cardU(n);
+  if(n.children.length){
+    h += '<div class="vconn"></div><div class="flex items-start" style="gap:28px">' + n.children.map(renderBDown).join('') + '</div>';
+  }
+  return h + '</div>';
+}
+function renderBUp(n){
+  let h = '<div class="flex flex-col items-center">';
+  if(n.children.length){
+    h += '<div class="flex items-start" style="gap:28px">' + n.children.map(renderBUp).join('') + '</div><div class="vconn"></div>';
+  }
+  return h + cardU(n) + '</div>';
+}
+function renderB(root){
+  const kids = root.children;
+  let h = '<div class="flex flex-col items-center">';
+  if(kids.length) h += renderBUp(kids[0]);
+  h += '<div class="vconn"></div>' + cardU(root);
+  const rest = kids.slice(1);
+  if(rest.length){
+    h += '<div class="vconn"></div><div class="flex items-start" style="gap:28px">' + rest.map(renderBDown).join('') + '</div>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- Left -> Right: uniform cards ---------- */
+function renderLRNode(n){
+  let h = '<div class="flex items-center">' + cardU(n);
+  if(n.children.length){
+    h += '<div class="conn"></div><div class="flex flex-col" style="gap:28px">' + n.children.map(renderLRNode).join('') + '</div>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- render + checks ---------- */
+function renderChecks(root){
+  const bad = [];
+  (function w(n){ if(isMismatch(n)) bad.push(n); n.children.forEach(w); })(root);
+  if(!bad.length){
+    $('#checks').innerHTML = '<span class="text-emerald-300/90">Checks:</span> every stored absolute in ' + esc(currentCode)
+      + ' matches the chain product computed from its relatives.';
+    return;
+  }
+  $('#checks').innerHTML = '<span class="text-amber-200">Checks - stored vs computed:</span><br>' + bad.map(n =>
+    '&#9650; <span class="text-neutral-200">' + esc(n.pos) + '</span> - stored absolute ' + fmtPct(n.stored)
+    + ' in the source file, but its relatives multiply to ' + fmtPct(n.computed)
+    + '. The computed value is used everywhere on this page.').join('<br>');
+}
+
+function render(){
+  const co = codeObj();
+  const root = buildTree(co);
+  $('#codeNote').textContent = co.code + (co.note ? ' - ' + co.note : '') + ' · ' + co.nodes.length + ' nodes';
+  $('#tree').innerHTML = layout === 'D' ? renderD(root) : layout === 'B' ? renderB(root) : renderLRNode(root);
+  renderChecks(root);
+  const on = 'rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-indigo-400/60 bg-indigo-500/15 text-white';
+  const off = 'rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition border-white/15 text-neutral-400 hover:border-white/40 hover:text-white';
+  $('#layD').className = layout === 'D' ? on : off;
+  $('#layB').className = layout === 'B' ? on : off;
+  $('#layLR').className = layout === 'LR' ? on : off;
+}
+
+function fillCodes(){
+  $('#codeSel').innerHTML = dataset.codes.map(c =>
+    '<option value="' + esc(c.code) + '"' + (c.code === currentCode ? ' selected' : '') + '>' + esc(c.code) + (c.note ? ' - ' + esc(c.note) : '') + '</option>').join('');
+}
+
+/* ---------- events ---------- */
+$('#codeSel').addEventListener('change', e => { currentCode = e.target.value; render(); });
+$('#totalIn').addEventListener('change', e => { const v = parseFloat(e.target.value); total = isNaN(v) || v < 0 ? 0 : v; render(); });
+$('#fmtSel').addEventListener('change', e => { fmt = e.target.value; render(); });
+$('#layD').addEventListener('click', () => { layout = 'D'; render(); });
+$('#layB').addEventListener('click', () => { layout = 'B'; render(); });
+$('#layLR').addEventListener('click', () => { layout = 'LR'; render(); });
+$('#tree').addEventListener('change', e => {
+  if(!e.target.classList.contains('rel-in')) return;
+  const node = codeObj().nodes.find(n => n.pos === e.target.dataset.pos);
+  const v = parseFloat(e.target.value);
+  if(node && !isNaN(v) && v >= 0){ node.relative = v / 100; render(); }
+});
+$('#importIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const parsed = JSON.parse(rd.result);
+      if(!parsed || !Array.isArray(parsed.codes) || !parsed.codes.length || !Array.isArray(parsed.codes[0].nodes)) throw new Error('shape');
+      dataset = parsed; currentCode = dataset.codes[0].code;
+      fillCodes(); render();
+      $('#ioMsg').textContent = 'Imported: ' + dataset.codes.length + ' codes.';
+    } catch(err){ $('#ioMsg').textContent = 'Import failed: not a scheme JSON in the template format.'; }
+  };
+  rd.readAsText(f);
+  e.target.value = '';
+});
+$('#exportBtn').addEventListener('click', () => {
+  const co = codeObj();
+  const root = buildTree(co);
+  const byPos = {}; (function w(n){ byPos[n.pos] = n; n.children.forEach(w); })(root);
+  const out = {code: co.code, note: co.note || '',
+    nodes: co.nodes.map(n => ({pos:n.pos, parent:n.parent, relative:n.relative,
+      absolute: Math.round(byPos[n.pos].computed * 1e6) / 1e6}))};
+  const blob = new Blob([JSON.stringify(out, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'schemetree-' + co.code.replace(/[^\w-]+/g, '_') + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $('#ioMsg').textContent = 'Exported ' + co.code + ' with recomputed absolutes.';
+});
+
+fillCodes();
+render();
+</script>
+</body></html>
