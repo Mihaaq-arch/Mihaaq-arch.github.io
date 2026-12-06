@@ -35,12 +35,27 @@ select.cell-in{width:auto;text-align:left}
     <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
     <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
       <a class="transition hover:text-white" href="index.html">Home</a>
-      <a class="transition hover:text-white" href="case-fee-split.html">Case study</a>
-      <a class="transition hover:text-white" href="pattern.html">Pattern</a>
-      <a class="transition hover:text-white" href="tool.html">Tool</a>
-      <a class="transition hover:text-white" href="poolsplit.html">Pool Split</a>
-      <a class="transition hover:text-white" href="schemetree.html">Scheme Tree</a>
-      <a class="text-white" href="claimsplit.html">Claim Split</a>
+      <div class="group relative">
+        <span class="cursor-pointer transition group-hover:text-white">Case Studies &#9662;</span>
+        <div class="invisible absolute right-0 top-full z-20 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100">
+          <div class="flex min-w-44 flex-col rounded-lg border border-white/10 bg-neutral-900 py-2 shadow-xl">
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="case-fee-split.html">Case study</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="pattern.html">Pattern</a>
+          </div>
+        </div>
+      </div>
+      <div class="group relative">
+        <span class="cursor-pointer transition group-hover:text-white">Tools &#9662;</span>
+        <div class="invisible absolute right-0 top-full z-20 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100">
+          <div class="flex min-w-44 flex-col rounded-lg border border-white/10 bg-neutral-900 py-2 shadow-xl">
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="tool.html">Portion tree</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="poolsplit.html">Pool Split</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="schemetree.html">Scheme Tree</a>
+          <a class="block px-4 py-2 text-white" href="claimsplit.html">Claim Split</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="handover.html">Handover Check</a>
+          </div>
+        </div>
+      </div>
     </div>
   </nav>
 </header>
@@ -77,23 +92,16 @@ select.cell-in{width:auto;text-align:left}
 
   <section class="mt-12">
     <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">03</span>Cap and adjustment factor</h2>
-    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">The policy cap is a percentage of revenue. The factor is cap divided by the theoretical doctor total (the sum of all DOKTER amounts above). Adjusted doctor amounts are the raw amounts times the factor, rounded to whole numbers, the way the source worksheets round their final per-doctor table. If the theoretical total is 0, no factor is applied and the adjusted column simply repeats the raw column.</p>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">The policy cap is a percentage of revenue. The factor is cap divided by the theoretical doctor total (the sum of all DOCTOR amounts above). Adjusted doctor amounts are the raw amounts times the factor, rounded to whole numbers, the way the source worksheets round their final per-doctor table. If the theoretical total is 0, no factor is applied and the adjusted column simply repeats the raw column.</p>
     <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7">
       <div class="flex flex-wrap items-end gap-6">
         <div>
           <label class="lab" for="revenue">Revenue</label>
-          <input id="revenue" type="number" min="0" step="any" value="200000000" class="num mt-2 block w-52 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
+          <input id="revenue" type="text" inputmode="decimal" value="200,000,000" class="num mt-2 block w-52 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
         </div>
         <div>
           <label class="lab" for="capPct">Cap %</label>
           <input id="capPct" type="number" min="0" step="any" value="15" class="num mt-2 block w-28 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-lg text-white outline-none transition focus:border-indigo-400/60">
-        </div>
-        <div>
-          <label class="lab" for="fmtSel">Number format</label>
-          <select id="fmtSel" class="mt-2 block rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-white outline-none transition focus:border-indigo-400/60">
-            <option value="intl">1,234.56 - dot decimal</option>
-            <option value="id">1.234,56 - comma decimal</option>
-          </select>
         </div>
       </div>
       <div id="capStats" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
@@ -102,7 +110,7 @@ select.cell-in{width:auto;text-align:left}
 
   <section class="mt-12">
     <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">04</span>Recipients</h2>
-    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">One row per unit and recipient position: DOKTER, and the sub-positions that divide the doctor share (Operator, Anastesi, Dr Spesialis, Penata). Sub-position rows are parts of the DOKTER row above them, not additional amounts; only DOKTER rows add up to the totals. Adjusted amounts carry the factor from section 03.</p>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">One row per unit and recipient position: DOCTOR, and the sub-positions that divide the doctor share (Operator, Anesthesia, Specialist, Assistant). Sub-position rows are parts of the DOCTOR row above them, not additional amounts; only DOCTOR rows add up to the totals. Adjusted amounts carry the factor from section 03.</p>
     <div class="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
       <table class="tbl" id="recipTable">
         <thead><tr><th>Unit</th><th style="text-align:left">Recipient</th><th>Raw</th><th>Adjusted</th></tr></thead>
@@ -118,7 +126,7 @@ select.cell-in{width:auto;text-align:left}
 
   <section class="mt-12">
     <h2 class="flex items-baseline gap-3 text-xl font-semibold text-white"><span class="font-mono text-sm text-indigo-400">05</span>The blocks</h2>
-    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">The scheme blocks exactly as captured: position, parent, relative, and the computed absolute (relative times the absolute of its parent; the root, Total Klaim, is 1). A few trailing rows in the source carry no parent; their absolute computes to 0 and they are kept visible rather than dropped. The check line under the table sums the absolutes of the leaf positions (positions that are no other position's parent): whatever is below 100% is the part of the block assigned to no position at all, shown, not hidden.</p>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">The scheme blocks exactly as captured: position, parent, relative, and the computed absolute (relative times the absolute of its parent; the root, Total Claim, is 1). A few trailing rows in the source carry no parent; their absolute computes to 0 and they are kept visible rather than dropped. The check line under the table sums the absolutes of the leaf positions (positions that are no other position's parent): whatever is below 100% is the part of the block assigned to no position at all, shown, not hidden.</p>
     <div class="mt-5 flex flex-wrap items-center gap-4">
       <label class="lab" for="blockSel">Block</label>
       <select id="blockSel" class="rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-white outline-none transition focus:border-indigo-400/60"></select>
@@ -144,296 +152,256 @@ select.cell-in{width:auto;text-align:left}
 
 <script>
 'use strict';
-/* BlokSkema blocks, exactly as captured from the cleaned source worksheets.
-   Each row: [Pos, Parent, Relative]. Parent "Total Klaim" is the root (absolute 1).
+/* Scheme blocks, exactly as captured from the cleaned source worksheets.
+   Each row: [Pos, Parent, Relative]. Parent "Total Claim" is the root (absolute 1).
    Rows whose source parent was blank keep "" here; their absolute computes to 0.
    Blocks OP1, OP2 and RJ3 were NOT captured; units naming them use a placeholder
    block (see PLACEHOLDER) and are marked "block not in source" wherever shown. */
-var ROOT = 'Total Klaim';
+var ROOT = 'Total Claim';
 var BLOCKS = {
-'RI1': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOKTER','IL',1],['Perawat','IL',0],
-  ['Operator','Dokter',0.7],['Anastesi','Dokter',0.3],['Dr Spesialis','Anastesi',1],['Dr Spesialis','',0],
-  ['Penata','Anastesi',0],['Anak','Anastesi',0],['Penata','',1],['Perawat','',0],['Lain2','',0],
-  ['Ruang','Perawat',0],['Lain2','',0],['Lain2','',0],['Lain2','',0],['Lain2','',0]],
-'RI2': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOKTER','IL',0.6],['Perawat','IL',0.4],
-  ['Operator','Dokter',0.6],['Anastesi','Dokter',0.4],['Dr Spesialis','Anastesi',1],['Dr Spesialis','',0],
-  ['Penata','Anastesi',0],['Anak','Anastesi',0],['Penata','',1],['Perawat','',1],['Lain2','',0],['Ruang','Perawat',0]],
-'RI3': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOKTER','IL',0.5],['Perawat','IL',0.5],
-  ['Operator','Dokter',1],['Anastesi','Dokter',0],['Dr Spesialis','Anastesi',0],['Dr Spesialis','',0],
-  ['Penata','Anastesi',0],['Anak','Anastesi',0],['Penata','',1],['Perawat','',1],['Lain2','',0],['Ruang','Perawat',0]],
-'RJ1': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOKTER','IL',1],['Perawat','IL',0],
-  ['Operator','Dokter',1],['Anastesi','Dokter',0],['Dr Spesialis','Anastesi',0],['Dr Spesialis','',0],
-  ['Penata','Anastesi',0],['Anak','Anastesi',0],['Penata','',1],['Perawat','',1],['Lain2','',0],['Ruang','Perawat',0]],
-'RJ2': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOKTER','IL',0.6],['Perawat','IL',0.4],
-  ['Operator','Dokter',0.6],['Anastesi','Dokter',0.4],['Dr Spesialis','Anastesi',1],['Dr Spesialis','',0],
-  ['Penata','Anastesi',0],['Anak','Anastesi',0],['Penata','',1],['Perawat','',1],['Lain2','',0],['Ruang','Perawat',0]],
-'IGD': [['JS',ROOT,0.4],['JP',ROOT,0.6],['IL','JP',0.8],['DOKTER','IL',1],['Perawat','IL',0],
-  ['Operator','Dokter',1],['Anastesi','Dokter',0],['Dr Spesialis','Anastesi',0],['Dr Spesialis','',0],
-  ['Penata','Anastesi',0],['Anak','Anastesi',0],['Penata','',1],['Perawat','',1],['Lain2','',0],['Ruang','Perawat',0]],
-'KIA': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOKTER','IL',0.75],['Perawat','IL',0.25],
-  ['Operator','Dokter',1],['Anastesi','Dokter',0],['Dr Spesialis','Anastesi',0],['Dr Spesialis','',0],
-  ['Penata','Anastesi',0],['Anak','Anastesi',0],['Penata','',1],['Perawat','',1],['Lain2','',0],['Ruang','Perawat',0]]
+'RI1': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOCTOR','IL',1],['Nurse','IL',0],
+  ['Operator','DOCTOR',0.7],['Anesthesia','DOCTOR',0.3],['Specialist','Anesthesia',1],['Specialist','',0],
+  ['Assistant','Anesthesia',0],['Child','Anesthesia',0],['Assistant','',1],['Nurse','',0],['Other','',0],
+  ['Room','Nurse',0],['Other','',0],['Other','',0],['Other','',0],['Other','',0]],
+'RI2': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOCTOR','IL',0.6],['Nurse','IL',0.4],
+  ['Operator','DOCTOR',0.6],['Anesthesia','DOCTOR',0.4],['Specialist','Anesthesia',1],['Specialist','',0],
+  ['Assistant','Anesthesia',0],['Child','Anesthesia',0],['Assistant','',1],['Nurse','',1],['Other','',0],['Room','Nurse',0]],
+'RI3': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOCTOR','IL',0.5],['Nurse','IL',0.5],
+  ['Operator','DOCTOR',1],['Anesthesia','DOCTOR',0],['Specialist','Anesthesia',0],['Specialist','',0],
+  ['Assistant','Anesthesia',0],['Child','Anesthesia',0],['Assistant','',1],['Nurse','',1],['Other','',0],['Room','Nurse',0]],
+'RJ1': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOCTOR','IL',1],['Nurse','IL',0],
+  ['Operator','DOCTOR',1],['Anesthesia','DOCTOR',0],['Specialist','Anesthesia',0],['Specialist','',0],
+  ['Assistant','Anesthesia',0],['Child','Anesthesia',0],['Assistant','',1],['Nurse','',1],['Other','',0],['Room','Nurse',0]],
+'RJ2': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOCTOR','IL',0.6],['Nurse','IL',0.4],
+  ['Operator','DOCTOR',0.6],['Anesthesia','DOCTOR',0.4],['Specialist','Anesthesia',1],['Specialist','',0],
+  ['Assistant','Anesthesia',0],['Child','Anesthesia',0],['Assistant','',1],['Nurse','',1],['Other','',0],['Room','Nurse',0]],
+'IGD': [['JS',ROOT,0.4],['JP',ROOT,0.6],['IL','JP',0.8],['DOCTOR','IL',1],['Nurse','IL',0],
+  ['Operator','DOCTOR',1],['Anesthesia','DOCTOR',0],['Specialist','Anesthesia',0],['Specialist','',0],
+  ['Assistant','Anesthesia',0],['Child','Anesthesia',0],['Assistant','',1],['Nurse','',1],['Other','',0],['Room','Nurse',0]],
+'KIA': [['JS',ROOT,0.6],['JP',ROOT,0.4],['IL','JP',0.7],['DOCTOR','IL',0.75],['Nurse','IL',0.25],
+  ['Operator','DOCTOR',1],['Anesthesia','DOCTOR',0],['Specialist','Anesthesia',0],['Specialist','',0],
+  ['Assistant','Anesthesia',0],['Child','Anesthesia',0],['Assistant','',1],['Nurse','',1],['Other','',0],['Room','Nurse',0]]
 };
-/* Parent names in the blocks use the source spelling "Dokter" for the DOKTER position;
-   parent lookup is case-insensitive, first match wins, as in the source XLOOKUP chain. */
+/* Parent lookup is case-insensitive; first match wins. */
 var PLACEHOLDER = { 'OP1': 'RI1', 'OP2': 'RI1', 'RJ3': 'RJ1' };
 var SCHEME_CODES = ['RI1','RI2','RI3','OP1','OP2','RJ1','RJ2','RJ3','IGD','KIA'];
-var SUB_POS = ['Operator','Anastesi','Dr Spesialis','Penata'];
+var SUBS = ['Operator','Anesthesia','Specialist','Assistant'];
+var CODES = Object.keys(BLOCKS);
 var DEFAULT_ROWS = [
-  {unit:'Alamanda', scheme:'RI1', claim:10000000},
-  {unit:'Anggrek', scheme:'RI2', claim:8500000},
-  {unit:'Teratai', scheme:'RI2', claim:6250000},
+  {unit:'Ward A', scheme:'RI1', claim:10000000},
+  {unit:'Ward B', scheme:'RI2', claim:8500000},
+  {unit:'Ward G', scheme:'RI2', claim:6250000},
   {unit:'ICU', scheme:'OP1', claim:12000000},
-  {unit:'Mawar (Perawatan)', scheme:'RI1', claim:4750000},
-  {unit:'IGD', scheme:'IGD', claim:9000000},
-  {unit:'Poliklinik Anak', scheme:'RJ1', claim:3500000},
-  {unit:'Poliklinik Kandungan', scheme:'KIA', claim:5500000},
-  {unit:'Poliklinik Jiwa', scheme:'RJ2', claim:1500000},
-  {unit:'Poliklinik Periodonti', scheme:'RJ3', claim:2000000}
+  {unit:'Ward E', scheme:'RI1', claim:4750000},
+  {unit:'Emergency', scheme:'IGD', claim:9000000},
+  {unit:'Children Clinic', scheme:'RJ1', claim:3500000},
+  {unit:'Obstetrics Clinic', scheme:'KIA', claim:5500000},
+  {unit:'Psychiatry Clinic', scheme:'RJ2', claim:1500000},
+  {unit:'Periodontics Clinic', scheme:'RJ3', claim:2000000}
 ];
 
-function effectiveBlock(code){ return BLOCKS[code] ? code : (PLACEHOLDER[code] || null); }
-function isPlaceholder(code){ return !BLOCKS[code] && !!PLACEHOLDER[code]; }
+const eff = c => BLOCKS[c] ? c : (PLACEHOLDER[c] || null);
+const isPh = c => !BLOCKS[c] && !!PLACEHOLDER[c];
+const toNum = v => parseFloat(String(v).replace(/,/g, '')) || 0;
 
-/* Absolute per row index: relative x absolute of the first row whose Pos matches the
-   parent name (case-insensitive). Root parent gives 1; blank or unknown parent gives 0. */
-function computeAbsolutes(rows){
-  var firstIdx = {};
-  rows.forEach(function(r,i){ var k=r[0].toLowerCase(); if(!(k in firstIdx)) firstIdx[k]=i; });
-  var abs = new Array(rows.length).fill(null);
-  function solve(i, seen){
-    if(abs[i] !== null) return abs[i];
-    if(seen[i]) { abs[i] = 0; return 0; }
-    seen[i] = true;
-    var parent = rows[i][1], rel = rows[i][2], v;
-    if(parent === ROOT) v = rel;
-    else if(parent === '' || !(parent.toLowerCase() in firstIdx)) v = 0;
-    else v = rel * solve(firstIdx[parent.toLowerCase()], seen);
-    abs[i] = v; return v;
-  }
-  rows.forEach(function(r,i){ solve(i, {}); });
-  return abs;
+function absList(rows){
+  const first = {}, out = Array(rows.length).fill(null);
+  rows.forEach((r, i) => { const k = r[0].toLowerCase(); if (!(k in first)) first[k] = i; });
+  const go = (i, seen = {}) => {
+    if (out[i] !== null) return out[i];
+    if (seen[i]) return out[i] = 0;
+    seen[i] = 1;
+    const par = rows[i][1], rel = rows[i][2];
+    return out[i] = par === ROOT ? rel : (!par || !(par.toLowerCase() in first)) ? 0 : rel * go(first[par.toLowerCase()], seen);
+  };
+  rows.forEach((r, i) => go(i));
+  return out;
 }
-/* Unique positions of a block, first occurrence wins (the source lookup behaves so). */
-function blockPositions(code){
-  var rows = BLOCKS[code], abs = computeAbsolutes(rows), seen = {}, out = [];
-  rows.forEach(function(r,i){
-    var k = r[0].toLowerCase();
-    if(seen[k]) return; seen[k] = true;
-    out.push({pos:r[0], parent:r[1], relative:r[2], absolute:abs[i]});
+function posList(code){
+  const abs = absList(BLOCKS[code]), seen = {}, out = [];
+  BLOCKS[code].forEach((r, i) => {
+    const k = r[0].toLowerCase();
+    if (!seen[k]) { seen[k] = 1; out.push({pos:r[0], parent:r[1], relative:r[2], absolute:abs[i]}); }
   });
   return out;
 }
 function leafSum(code){
-  var rows = BLOCKS[code], parents = {};
-  rows.forEach(function(r){ if(r[1]) parents[r[1].toLowerCase()] = true; });
-  var sum = 0;
-  blockPositions(code).forEach(function(p){ if(!parents[p.pos.toLowerCase()]) sum += p.absolute; });
-  return sum;
+  const parents = new Set(BLOCKS[code].map(r => r[1].toLowerCase()).filter(Boolean));
+  return posList(code).reduce((sum, x) => sum + (parents.has(x.pos.toLowerCase()) ? 0 : x.absolute), 0);
 }
-/* Full computation over input rows. Returns per-unit splits, recipients, cap figures. */
-function computeAll(rows, revenue, capPct){
-  var units = [], byKey = {};
-  rows.forEach(function(r){
-    var claim = parseFloat(r.claim) || 0;
-    var key = r.unit + '|' + r.scheme;
-    if(!byKey[key]){ byKey[key] = {unit:r.unit, scheme:r.scheme, block:effectiveBlock(r.scheme), total:0}; units.push(byKey[key]); }
-    byKey[key].total += claim;
+function computeAll(rows, rev, capPct){
+  const us = [], by = {};
+  rows.forEach(r => {
+    const k = r.unit + '|' + r.scheme;
+    if (!by[k]) { by[k] = {unit:r.unit, scheme:r.scheme, block:eff(r.scheme), total:0}; us.push(by[k]); }
+    by[k].total += +r.claim || 0;
   });
-  units.forEach(function(u){
-    u.positions = u.block ? blockPositions(u.block) : [];
+  us.forEach(u => {
+    u.positions = u.block ? posList(u.block) : [];
     u.amounts = {};
-    u.positions.forEach(function(p){ u.amounts[p.pos] = u.total * p.absolute; });
-    u.doctorRaw = u.amounts['DOKTER'] || 0;
+    u.positions.forEach(x => u.amounts[x.pos] = u.total * x.absolute);
+    u.doctorRaw = u.amounts.DOCTOR || 0;
   });
-  var theoretical = units.reduce(function(s,u){ return s + u.doctorRaw; }, 0);
-  var cap = (parseFloat(revenue) || 0) * (parseFloat(capPct) || 0) / 100;
-  var factor = theoretical > 0 ? cap / theoretical : null;
-  var recipients = [];
-  units.forEach(function(u){
-    if(!u.block) return;
-    var names = ['DOKTER'].concat(SUB_POS.filter(function(n){ return n in u.amounts; }));
-    names.forEach(function(n){
-      var raw = u.amounts[n] || 0;
-      recipients.push({unit:u.unit, scheme:u.scheme, placeholder:isPlaceholder(u.scheme),
-        pos:n, sub:n !== 'DOKTER', raw:raw,
-        adjusted: factor === null ? raw : Math.round(raw * factor)});
+  const theory = us.reduce((sum, u) => sum + u.doctorRaw, 0);
+  const cap = (+rev || 0) * (+capPct || 0) / 100;
+  const factor = theory > 0 ? cap / theory : null;
+  const recs = [];
+  us.forEach(u => {
+    if (!u.block) return;
+    ['DOCTOR'].concat(SUBS.filter(n => n in u.amounts)).forEach(n => {
+      const raw = u.amounts[n] || 0;
+      recs.push({unit:u.unit, scheme:u.scheme, placeholder:isPh(u.scheme), pos:n, sub:n !== 'DOCTOR', raw:raw,
+        adjusted:factor === null ? raw : Math.round(raw * factor)});
     });
   });
-  var adjDoctorTotal = recipients.filter(function(r){ return !r.sub; })
-    .reduce(function(s,r){ return s + r.adjusted; }, 0);
-  return {units:units, theoretical:theoretical, cap:cap, factor:factor,
-    recipients:recipients, adjDoctorTotal:adjDoctorTotal,
-    difference: factor === null ? null : adjDoctorTotal - Math.round(cap)};
+  const adjTotal = recs.reduce((sum, r) => sum + (r.sub ? 0 : r.adjusted), 0);
+  return {units:us, theoretical:theory, cap:cap, factor:factor, recipients:recs, adjDoctorTotal:adjTotal,
+    difference:factor === null ? null : adjTotal - Math.round(cap)};
 }
 function parseCSV(text){
-  var lines = text.split(/\r?\n/).filter(function(l){ return l.trim() !== ''; });
-  var out = [];
-  lines.forEach(function(l, idx){
-    var cells = l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(function(c){ return c.replace(/^"|"$/g,'').trim(); });
-    if(idx === 0 && /unit/i.test(cells[0])) return;
-    if(cells.length < 3) return;
-    var claim = parseFloat(String(cells[2]).replace(/[^0-9.\-]/g,'')) || 0;
-    out.push({unit:cells[0], scheme:(cells[1] || 'RI1').toUpperCase(), claim:claim});
+  const out = [];
+  text.split(/\r?\n/).filter(l => l.trim()).forEach((l, i) => {
+    const cells = l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+    if ((i === 0 && /unit/i.test(cells[0])) || cells.length < 3) return;
+    out.push({unit:cells[0], scheme:(cells[1] || 'RI1').toUpperCase(),
+      claim:toNum(String(cells[2]).replace(/[^0-9.,-]/g, ''))});
   });
   return out;
 }
 if (typeof module !== 'undefined' && module.exports){
   module.exports = {BLOCKS:BLOCKS, PLACEHOLDER:PLACEHOLDER, ROOT:ROOT, DEFAULT_ROWS:DEFAULT_ROWS,
-    effectiveBlock:effectiveBlock, isPlaceholder:isPlaceholder, computeAbsolutes:computeAbsolutes,
-    blockPositions:blockPositions, leafSum:leafSum, computeAll:computeAll, parseCSV:parseCSV};
+    effectiveBlock:eff, isPlaceholder:isPh, computeAbsolutes:absList, blockPositions:posList,
+    leafSum:leafSum, computeAll:computeAll, parseCSV:parseCSV};
 }
 
 if (typeof document !== 'undefined'){
 (function(){
-  var rows = DEFAULT_ROWS.map(function(r){ return {unit:r.unit, scheme:r.scheme, claim:r.claim}; });
-  var fmtMode = 'intl';
-  function $(id){ return document.getElementById(id); }
-  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function fmtAmt(v){
-    return v.toLocaleString(fmtMode === 'id' ? 'id-ID' : 'en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
-  }
-  function fmtPct(v, dec){
-    return (v * 100).toLocaleString(fmtMode === 'id' ? 'id-ID' : 'en-US',
-      {minimumFractionDigits:dec, maximumFractionDigits:dec}) + '%';
-  }
-  function badge(code){ return isPlaceholder(code) ? '<span class="badge">block not in source</span>' : ''; }
+  let rows = DEFAULT_ROWS.map(r => ({unit:r.unit, scheme:r.scheme, claim:r.claim}));
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmt = (v, d = 0) => (+v || 0).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+  const pct = (v, d) => fmt(v * 100, d) + '%';
+  const mark = c => isPh(c) ? '<span class="badge">block not in source</span>' : '';
+  const td = (v, left) => '<td' + (left ? ' style="text-align:left"' : '') + '>' + v + '</td>';
+  const ntd = v => '<td class="num">' + v + '</td>';
+  const tr = (cells, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' + cells.join('') + '</tr>';
+  const OPT = {};
+  SCHEME_CODES.forEach(sel => OPT[sel] = SCHEME_CODES.map(c =>
+    '<option value="' + c + '"' + (c === sel ? ' selected' : '') + '>' + c + '</option>').join(''));
 
-  function renderInputs(){
-    $('inputBody').innerHTML = rows.map(function(r, i){
-      var opts = SCHEME_CODES.map(function(c){
-        return '<option value="' + c + '"' + (c === r.scheme ? ' selected' : '') + '>' + c + '</option>';
-      }).join('');
-      return '<tr><td><input class="txt-in" data-i="' + i + '" data-f="unit" value="' + esc(r.unit) + '"></td>' +
-        '<td style="text-align:left"><select class="cell-in" data-i="' + i + '" data-f="scheme">' + opts + '</select>' + badge(r.scheme) + '</td>' +
-        '<td><input class="cell-in num" data-i="' + i + '" data-f="claim" type="number" min="0" step="any" value="' + r.claim + '"></td>' +
-        '<td><button type="button" class="font-mono text-xs text-neutral-500 hover:text-white" data-del="' + i + '" title="Remove row">x</button></td></tr>';
-    }).join('');
+  function drawInputs(){
+    $('inputBody').innerHTML = rows.map((r, i) => tr([
+      td('<input class="txt-in" data-i="' + i + '" data-f="unit" value="' + esc(r.unit) + '">'),
+      td('<select class="cell-in" data-i="' + i + '" data-f="scheme">' + OPT[r.scheme] + '</select>' + mark(r.scheme), 1),
+      ntd('<input class="cell-in num" data-i="' + i + '" data-f="claim" type="text" inputmode="decimal" value="' + fmt(r.claim) + '">'),
+      td('<button type="button" class="font-mono text-xs text-neutral-500 hover:text-white" data-del="' + i + '" title="Remove row">x</button>')
+    ])).join('');
   }
 
   function render(){
-    renderInputs();
-    var revenue = parseFloat($('revenue').value) || 0;
-    var capPct = parseFloat($('capPct').value) || 0;
-    var res = computeAll(rows, revenue, capPct);
-
-    /* Per-unit tables, grouped by effective block */
-    var groups = {}, order = [];
-    res.units.forEach(function(u){
-      var g = u.block || 'none';
-      if(!groups[g]){ groups[g] = []; order.push(g); }
-      groups[g].push(u);
+    drawInputs();
+    const res = computeAll(rows, toNum($('revenue').value), parseFloat($('capPct').value) || 0);
+    const groups = new Map();
+    res.units.forEach(u => {
+      const g = u.block || 'none';
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(u);
     });
-    $('unitTables').innerHTML = order.map(function(g){
-      var us = groups[g];
-      var cols = g === 'none' ? [] : blockPositions(g).map(function(p){ return p.pos; });
-      var head = '<tr><th>Unit</th><th>Total claim</th>' + cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
-      var body = us.map(function(u){
-        return '<tr><td>' + esc(u.unit) + badge(u.scheme) +
-          '<div class="font-mono text-[10px] uppercase tracking-widest text-neutral-500">scheme ' + esc(u.scheme) + (u.block && u.block !== u.scheme ? ' -&gt; block ' + esc(u.block) : '') + '</div></td>' +
-          '<td class="num">' + fmtAmt(u.total) + '</td>' +
-          cols.map(function(c){ return '<td class="num">' + fmtAmt(u.amounts[c] || 0) + '</td>'; }).join('') + '</tr>';
-      }).join('');
+    $('unitTables').innerHTML = Array.from(groups, ([g, us]) => {
+      const cols = us[0] ? us[0].positions.map(x => x.pos) : [];
+      const head = '<tr><th>Unit</th><th>Total claim</th>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+      const body = us.map(u => tr([
+        td(esc(u.unit) + mark(u.scheme) + '<div class="font-mono text-[10px] uppercase tracking-widest text-neutral-500">scheme ' +
+          esc(u.scheme) + (u.block && u.block !== u.scheme ? ' -&gt; block ' + esc(u.block) : '') + '</div>'),
+        ntd(fmt(u.total))
+      ].concat(cols.map(c => ntd(fmt(u.amounts[c] || 0)))))).join('');
       return '<div class="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">' +
         '<p class="lab">Block ' + esc(g) + '</p><table class="tbl mt-2"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
     }).join('');
 
-    /* Cap stats */
-    function stat(label, value, sub){
-      return '<div class="rounded-xl border border-white/10 bg-black/30 p-4"><p class="lab">' + label + '</p>' +
-        '<p class="num mt-2 font-mono text-lg text-white">' + value + '</p>' +
-        (sub ? '<p class="mt-1 text-xs text-neutral-500">' + sub + '</p>' : '') + '</div>';
-    }
+    const stat = (label, value, sub) => '<div class="rounded-xl border border-white/10 bg-black/30 p-4"><p class="lab">' + label + '</p>' +
+      '<p class="num mt-2 font-mono text-lg text-white">' + value + '</p>' +
+      (sub ? '<p class="mt-1 text-xs text-neutral-500">' + sub + '</p>' : '') + '</div>';
     $('capStats').innerHTML =
-      stat('Cap amount', fmtAmt(Math.round(res.cap)), 'revenue x cap %') +
-      stat('Theoretical doctor total', fmtAmt(Math.round(res.theoretical)), 'sum of all DOKTER amounts') +
-      stat('Adjustment factor', res.factor === null ? 'not applied' : res.factor.toLocaleString(fmtMode === 'id' ? 'id-ID' : 'en-US', {minimumFractionDigits:4, maximumFractionDigits:4}),
+      stat('Cap amount', fmt(Math.round(res.cap)), 'revenue x cap %') +
+      stat('Theoretical doctor total', fmt(Math.round(res.theoretical)), 'sum of all DOCTOR amounts') +
+      stat('Adjustment factor', res.factor === null ? 'not applied' : fmt(res.factor, 4),
         res.factor === null ? 'theoretical total is 0' : 'cap / theoretical') +
-      stat('Adjusted doctor total', fmtAmt(res.adjDoctorTotal), 'DOKTER rows, rounded');
+      stat('Adjusted doctor total', fmt(res.adjDoctorTotal), 'DOCTOR rows, rounded');
 
-    /* Recipients */
-    $('recipBody').innerHTML = res.recipients.map(function(r){
-      return '<tr' + (r.sub ? ' class="sub"' : '') + '><td>' + esc(r.unit) + (r.sub ? '' : badge(r.scheme)) + '</td>' +
-        '<td style="text-align:left">' + esc(r.pos) + '</td>' +
-        '<td class="num">' + fmtAmt(Math.round(r.raw)) + '</td>' +
-        '<td class="num">' + fmtAmt(r.adjusted) + '</td></tr>';
-    }).join('');
-    $('recipFoot').innerHTML = '<tr><td class="font-semibold text-white">Total (DOKTER rows only)</td><td></td>' +
-      '<td class="num font-semibold text-white">' + fmtAmt(Math.round(res.theoretical)) + '</td>' +
-      '<td class="num font-semibold text-white">' + fmtAmt(res.adjDoctorTotal) + '</td></tr>';
+    $('recipBody').innerHTML = res.recipients.map(r => tr([
+      td(esc(r.unit) + (r.sub ? '' : mark(r.scheme))), td(esc(r.pos), 1),
+      ntd(fmt(Math.round(r.raw))), ntd(fmt(r.adjusted))
+    ], r.sub ? 'sub' : '')).join('');
+    $('recipFoot').innerHTML = '<tr><td class="font-semibold text-white">Total (DOCTOR rows only)</td><td></td>' +
+      '<td class="num font-semibold text-white">' + fmt(Math.round(res.theoretical)) + '</td>' +
+      '<td class="num font-semibold text-white">' + fmt(res.adjDoctorTotal) + '</td></tr>';
 
-    /* Check gate */
-    if(res.factor === null){
+    if (res.factor === null){
       $('gate').innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 font-mono text-sm text-neutral-400">CHECK GATE - no cap applied (theoretical doctor total is 0), so adjusted amounts repeat the raw amounts and there is no cap difference to read.</div>';
     } else {
-      var ok = res.difference === 0;
+      const ok = res.difference === 0;
       $('gate').innerHTML = '<div class="rounded-2xl border p-5 font-mono text-sm ' +
         (ok ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' : 'border-amber-300/40 bg-amber-400/10 text-amber-200') + '">' +
-        'CHECK GATE - adjusted doctor total ' + fmtAmt(res.adjDoctorTotal) + ' vs cap ' + fmtAmt(Math.round(res.cap)) +
-        ' - difference ' + fmtAmt(res.difference) + (ok ? '. On target.' :
-        '. Not exactly 0: each DOKTER row is rounded to a whole number before summing, and the rounding remainder lands here. It is shown, not absorbed.') + '</div>';
+        'CHECK GATE - adjusted doctor total ' + fmt(res.adjDoctorTotal) + ' vs cap ' + fmt(Math.round(res.cap)) +
+        ' - difference ' + fmt(res.difference) + (ok ? '. On target.' :
+        '. Not exactly 0: each DOCTOR row is rounded to a whole number before summing, and the rounding remainder lands here. It is shown, not absorbed.') + '</div>';
     }
 
-    /* Block inspector */
-    var code = $('blockSel').value || 'RI1';
-    var brows = BLOCKS[code], babs = computeAbsolutes(brows);
-    $('blockBody').innerHTML = brows.map(function(r, i){
-      return '<tr><td>' + esc(r[0]) + '</td><td style="text-align:left">' + esc(r[1] === '' ? '(none in source)' : r[1]) + '</td>' +
-        '<td class="num">' + fmtPct(r[2], 2) + '</td><td class="num">' + fmtPct(babs[i], 4) + '</td></tr>';
-    }).join('');
-    var ls = leafSum(code);
-    $('blockCheck').textContent = 'Leaf absolute sum: ' + fmtPct(ls, 2) + ' - assigned to no position: ' + fmtPct(1 - ls, 2) + '.';
-    $('blockNote').textContent = 'Block ' + code + ' - ' + brows.length + ' rows as captured.';
-    $('leafBody').innerHTML = Object.keys(BLOCKS).map(function(c){
-      var s = leafSum(c);
-      return '<tr><td>' + c + '</td><td class="num">' + fmtPct(s, 2) + '</td><td class="num">' + fmtPct(1 - s, 2) + '</td></tr>';
-    }).join('');
+    const code = $('blockSel').value || 'RI1';
+    const br = BLOCKS[code], abs = absList(br);
+    const sums = {};
+    CODES.forEach(c => sums[c] = leafSum(c));
+    $('blockBody').innerHTML = br.map((r, i) => tr([
+      td(esc(r[0])), td(esc(r[1] === '' ? '(none in source)' : r[1]), 1), ntd(pct(r[2], 2)), ntd(pct(abs[i], 4))
+    ])).join('');
+    $('blockCheck').textContent = 'Leaf absolute sum: ' + pct(sums[code], 2) + ' - assigned to no position: ' + pct(1 - sums[code], 2) + '.';
+    $('blockNote').textContent = 'Block ' + code + ' - ' + fmt(br.length) + ' rows as captured.';
+    $('leafBody').innerHTML = CODES.map(c => tr([td(c), ntd(pct(sums[c], 2)), ntd(pct(1 - sums[c], 2))])).join('');
   }
 
-  /* Wiring */
-  var blockSel = $('blockSel');
-  blockSel.innerHTML = Object.keys(BLOCKS).map(function(c){ return '<option value="' + c + '">' + c + '</option>'; }).join('');
-  blockSel.value = 'RI1';
-  blockSel.addEventListener('change', render);
-  $('inputBody').addEventListener('input', function(e){
-    var t = e.target, i = +t.getAttribute('data-i'), f = t.getAttribute('data-f');
-    if(f === 'claim') rows[i].claim = parseFloat(t.value) || 0;
-    else if(f === 'unit') rows[i].unit = t.value;
-    render();
+  const bs = $('blockSel');
+  bs.innerHTML = CODES.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+  bs.value = 'RI1';
+  bs.addEventListener('change', render);
+  $('inputBody').addEventListener('input', e => {
+    const t = e.target, i = +t.getAttribute('data-i'), f = t.getAttribute('data-f');
+    if (f === 'claim') rows[i].claim = toNum(t.value);
+    else if (f === 'unit') rows[i].unit = t.value;
+    if (f) render();
   });
-  $('inputBody').addEventListener('change', function(e){
-    var t = e.target, i = +t.getAttribute('data-i'), f = t.getAttribute('data-f');
-    if(f === 'scheme'){ rows[i].scheme = t.value; render(); }
+  $('inputBody').addEventListener('change', e => {
+    const t = e.target, i = +t.getAttribute('data-i');
+    if (t.getAttribute('data-f') === 'scheme') { rows[i].scheme = t.value; render(); }
   });
-  $('inputBody').addEventListener('click', function(e){
-    var d = e.target.getAttribute('data-del');
-    if(d !== null && d !== undefined){ rows.splice(+d, 1); render(); }
+  $('inputBody').addEventListener('click', e => {
+    const d = e.target.getAttribute('data-del');
+    if (d !== null) { rows.splice(+d, 1); render(); }
   });
-  $('addRow').addEventListener('click', function(){ rows.push({unit:'New unit', scheme:'RI1', claim:0}); render(); });
-  $('csvFile').addEventListener('change', function(e){
-    var file = e.target.files[0]; if(!file) return;
-    var reader = new FileReader();
-    reader.onload = function(){
-      var parsed = parseCSV(String(reader.result));
-      if(parsed.length){ rows = parsed; render(); }
+  $('addRow').addEventListener('click', () => { rows.push({unit:'New unit', scheme:'RI1', claim:0}); render(); });
+  $('csvFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseCSV(String(reader.result));
+      if (parsed.length) { rows = parsed; render(); }
     };
     reader.readAsText(file);
   });
-  ['revenue','capPct'].forEach(function(id){ $(id).addEventListener('input', render); });
-  $('fmtSel').addEventListener('change', function(e){ fmtMode = e.target.value; render(); });
-  $('exportBtn').addEventListener('click', function(){
-    var revenue = parseFloat($('revenue').value) || 0;
-    var capPct = parseFloat($('capPct').value) || 0;
-    var res = computeAll(rows, revenue, capPct);
-    var lines = ['Unit,Scheme,Recipient,Raw,Adjusted'];
-    res.recipients.forEach(function(r){
-      lines.push('"' + r.unit.replace(/"/g,'""') + '",' + r.scheme + ',' + r.pos + ',' +
-        Math.round(r.raw) + ',' + r.adjusted);
-    });
-    var blob = new Blob([lines.join('\n')], {type:'text/csv'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'claim-split-recipients.csv'; a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  ['revenue', 'capPct'].forEach(id => $(id).addEventListener('input', render));
+  $('revenue').addEventListener('blur', e => { e.target.value = fmt(toNum(e.target.value)); render(); });
+  $('exportBtn').addEventListener('click', () => {
+    const res = computeAll(rows, toNum($('revenue').value), parseFloat($('capPct').value) || 0);
+    const lines = ['Unit,Scheme,Recipient,Raw,Adjusted'];
+    res.recipients.forEach(r => lines.push('"' + r.unit.replace(/"/g, '""') + '",' + r.scheme + ',' + r.pos + ',"' +
+      fmt(Math.round(r.raw)) + '","' + fmt(r.adjusted) + '"'));
+    const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'claim-split-recipients.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   render();
 })();

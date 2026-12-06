@@ -20,9 +20,27 @@ body{background:#050508}
     <a href="index.html" class="font-mono text-sm font-semibold tracking-widest text-white">MIHAAQ<span class="text-indigo-400">.</span></a>
     <div class="flex gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
       <a class="transition hover:text-white" href="index.html">Home</a>
-      <a class="transition hover:text-white" href="case-fee-split.html">Case study</a>
-      <a class="text-white" href="pattern.html">Pattern</a>
-      <a class="transition hover:text-white" href="tool.html">Tool</a>
+      <div class="group relative">
+        <span class="cursor-pointer transition group-hover:text-white">Case Studies &#9662;</span>
+        <div class="invisible absolute right-0 top-full z-20 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100">
+          <div class="flex min-w-44 flex-col rounded-lg border border-white/10 bg-neutral-900 py-2 shadow-xl">
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="case-fee-split.html">Case study</a>
+          <a class="block px-4 py-2 text-white" href="pattern.html">Pattern</a>
+          </div>
+        </div>
+      </div>
+      <div class="group relative">
+        <span class="cursor-pointer transition group-hover:text-white">Tools &#9662;</span>
+        <div class="invisible absolute right-0 top-full z-20 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100">
+          <div class="flex min-w-44 flex-col rounded-lg border border-white/10 bg-neutral-900 py-2 shadow-xl">
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="tool.html">Portion tree</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="poolsplit.html">Pool Split</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="schemetree.html">Scheme Tree</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="claimsplit.html">Claim Split</a>
+          <a class="block px-4 py-2 text-neutral-400 transition hover:text-white" href="handover.html">Handover Check</a>
+          </div>
+        </div>
+      </div>
     </div>
   </nav>
 </header>
