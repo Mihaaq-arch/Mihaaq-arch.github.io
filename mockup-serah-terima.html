@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup Laporan Serah Terima Kasir v3 - Data Dummy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f4f4f0; color: #1a1a1a; padding: 14px; }
+  .sheet { max-width: 740px; margin: 0 auto; background: #fff; border: 1px solid #999; padding: 14px 16px; }
+  h1 { font-size: 13pt; text-align: center; letter-spacing: .5px; }
+  .sub { text-align: center; font-size: 8pt; color: #555; margin: 1px 0 6px; }
+  .head { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 3px 2px; font-size: 8.5pt; margin-bottom: 6px; white-space: nowrap; }
+  .head b { color: #555; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  thead { display: table-header-group; }
+  th { background: #e8e8e8; padding: 2px 4px; font-size: 8pt; letter-spacing: .5px; text-transform: uppercase; text-align: left; border-bottom: 1px solid #999; white-space: nowrap; }
+  td { padding: 2px 4px; border-bottom: 1px solid #ddd; white-space: nowrap; vertical-align: top; }
+  tbody tr:nth-child(even) { background: #f7f7f5; }
+  tr { page-break-inside: avoid; break-inside: avoid; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ctr { text-align: center; }
+  .rm { font-size: 7.5pt; color: #666; }
+  .qris { color: #c00000; font-weight: 700; }
+  .foot { margin-top: 6px; border-top: 1px solid #999; padding-top: 4px; font-size: 8.5pt; line-height: 1.5; }
+  .rekon { margin-top: 5px; border-top: 1px solid #999; padding-top: 4px; font-size: 8.5pt; line-height: 1.5; }
+  .rekon b, .foot b { font-variant-numeric: tabular-nums; }
+  .sign { display: flex; justify-content: space-between; margin-top: 10px; font-size: 8.5pt; text-align: center; }
+  .sign div { width: 180px; }
+  .sign .line { border-bottom: 1px solid #666; height: 26px; margin-bottom: 2px; }
+  @page { size: A4; margin: 10mm; }
+  @media print { body { background: #fff; padding: 0; } .sheet { border: none; max-width: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>LAPORAN SERAH TERIMA KASIR</h1>
+  <div class="sub">Mockup v3 - data dummy - 1 baris per pembayaran - QRIS merah, bagian dari Apt + Pelkes</div>
+  <div class="head">
+    <span><b>Penyerah:</b> Sari (Kasir)</span>
+    <span><b>Penerima:</b> Dedi (Kasir Berikutnya)</span>
+    <span><b>Shift / Tanggal:</b> Pagi - 09 Des 2026</span>
+  </div>
+  <table>
+    <thead><tr><th class="ctr" style="width:22px">No</th><th>Pasien</th><th style="width:62px">Sumber</th><th class="num" style="width:62px">Apt</th><th class="num" style="width:68px">Pelkes</th><th class="num" style="width:68px">QRIS</th><th>Rincian Pelkes</th></tr></thead>
+    <tbody>
+<tr><td class="ctr">1</td><td><b>Ani Lestari</b> <span class="rm">RM 1001</span></td><td>Umum</td><td class="num">-</td><td class="num">50.000</td><td class="num">-</td><td>Tind 50rb</td></tr>
+<tr><td class="ctr">2</td><td><b>Budi Santoso</b> <span class="rm">RM 1002</span></td><td>Gigi</td><td class="num">75.000</td><td class="num">120.000</td><td class="num">-</td><td>Tind 120rb</td></tr>
+<tr><td class="ctr">3</td><td><b>Citra Ayu</b> (1) <span class="rm">RM 1003</span></td><td>Kandungan</td><td class="num">-</td><td class="num">250.000</td><td class="num">-</td><td>Tind 250rb</td></tr>
+<tr><td class="ctr">4</td><td><b>Citra Ayu</b> (2) <span class="rm">RM 1003</span></td><td>Kandungan</td><td class="num">85.000</td><td class="num">300.000</td><td class="num"><span class="qris">85.000</span></td><td>Lab 120rb · Rad 180rb</td></tr>
+<tr><td class="ctr">5</td><td><b>Dewi Ratna</b> <span class="rm">RM 1004</span></td><td>IGD</td><td class="num">-</td><td class="num">190.000</td><td class="num"><span class="qris">100.000</span></td><td>Tind 100rb · Lab 90rb</td></tr>
+<tr><td class="ctr">6</td><td><b>Eko Prasetyo</b> <span class="rm">RM 1005</span></td><td>Anak</td><td class="num">60.000</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="ctr">7</td><td><b>Fitri Rahma</b> <span class="rm">RM 1006</span></td><td>Umum</td><td class="num">30.000</td><td class="num">35.000</td><td class="num"><span class="qris">65.000</span></td><td>Tind 35rb</td></tr>
+<tr><td class="ctr">8</td><td><b>Gilang Ramadhan</b> (1) <span class="rm">RM 1007</span></td><td>Bedah</td><td class="num">-</td><td class="num">300.000</td><td class="num">-</td><td>Tind 300rb</td></tr>
+<tr><td class="ctr">9</td><td><b>Gilang Ramadhan</b> (2) <span class="rm">RM 1007</span></td><td>Bedah</td><td class="num">110.000</td><td class="num">150.000</td><td class="num"><span class="qris">110.000</span></td><td>Lab 150rb</td></tr>
+<tr><td class="ctr">10</td><td><b>Hana Safitri</b> <span class="rm">RM 1008</span></td><td>Kandungan</td><td class="num">-</td><td class="num">330.000</td><td class="num">-</td><td>Tind 250rb · Lab 80rb</td></tr>
+<tr><td class="ctr">11</td><td><b>Irfan Hakim</b> <span class="rm">RM 1009</span></td><td>Saraf</td><td class="num">45.000</td><td class="num">350.000</td><td class="num"><span class="qris">200.000</span></td><td>Tind 150rb · Rad 200rb</td></tr>
+<tr><td class="ctr">12</td><td><b>Joko Widodo</b> <span class="rm">RM 1010</span></td><td>Umum</td><td class="num">-</td><td class="num">75.000</td><td class="num">-</td><td>Lab 75rb</td></tr>
+<tr><td class="ctr">13</td><td><b>Kartika Sari</b> <span class="rm">RM 1011</span></td><td>Anak</td><td class="num">25.000</td><td class="num">60.000</td><td class="num">-</td><td>Tind 60rb</td></tr>
+<tr><td class="ctr">14</td><td><b>Lukman Nulhakim</b> <span class="rm">RM 1012</span></td><td>IGD</td><td class="num">-</td><td class="num">330.000</td><td class="num"><span class="qris">330.000</span></td><td>Tind 180rb · Rad 150rb</td></tr>
+<tr><td class="ctr">15</td><td><b>Maya Putri</b> <span class="rm">RM 1013</span></td><td>Umum</td><td class="num">90.000</td><td class="num">-</td><td class="num"><span class="qris">90.000</span></td><td>-</td></tr>
+<tr><td class="ctr">16</td><td><b>Nina Amelia</b> <span class="rm">RM 1014</span></td><td>Kandungan</td><td class="num">-</td><td class="num">550.000</td><td class="num">-</td><td>Tind 250rb · Lab 120rb · Rad 180rb</td></tr>
+<tr><td class="ctr">17</td><td><b>Oki Setiawan</b> <span class="rm">RM 1015</span></td><td>Gigi</td><td class="num">-</td><td class="num">90.000</td><td class="num">-</td><td>Tind 90rb</td></tr>
+<tr><td class="ctr">18</td><td><b>Putri Maharani</b> (1) <span class="rm">RM 1016</span></td><td>Umum</td><td class="num">20.000</td><td class="num">35.000</td><td class="num">-</td><td>Tind 35rb</td></tr>
+<tr><td class="ctr">19</td><td><b>Putri Maharani</b> (2) <span class="rm">RM 1016</span></td><td>Umum</td><td class="num">-</td><td class="num">60.000</td><td class="num"><span class="qris">60.000</span></td><td>Lab 60rb</td></tr>
+<tr><td class="ctr">20</td><td><b>Rudi Hartono</b> <span class="rm">RM 1017</span></td><td>Bedah</td><td class="num">130.000</td><td class="num">275.000</td><td class="num">-</td><td>Tind 275rb</td></tr>
+<tr><td class="ctr">21</td><td><b>Sari Wulandari</b> <span class="rm">RM 1018</span></td><td>Anak</td><td class="num">55.000</td><td class="num">115.000</td><td class="num"><span class="qris">55.000</span></td><td>Tind 70rb · Lab 45rb</td></tr>
+<tr><td class="ctr">22</td><td><b>Tono Sucipto</b> <span class="rm">RM 1019</span></td><td>Umum</td><td class="num">-</td><td class="num">50.000</td><td class="num">-</td><td>Tind 50rb</td></tr>
+<tr><td class="ctr">23</td><td><b>Umar Faruq</b> <span class="rm">RM 1020</span></td><td>Saraf</td><td class="num">-</td><td class="num">225.000</td><td class="num">-</td><td>Rad 225rb</td></tr>
+<tr><td class="ctr">24</td><td><b>Vera Anggraini</b> <span class="rm">RM 1021</span></td><td>Kandungan</td><td class="num">70.000</td><td class="num">250.000</td><td class="num"><span class="qris">320.000</span></td><td>Tind 250rb</td></tr>
+<tr><td class="ctr">25</td><td><b>Wahyu Nugroho</b> (1) <span class="rm">RM 1022</span></td><td>IGD</td><td class="num">-</td><td class="num">220.000</td><td class="num">-</td><td>Tind 125rb · Lab 95rb</td></tr>
+<tr><td class="ctr">26</td><td><b>Wahyu Nugroho</b> (2) <span class="rm">RM 1022</span></td><td>IGD</td><td class="num">40.000</td><td class="num">175.000</td><td class="num"><span class="qris">40.000</span></td><td>Rad 175rb</td></tr>
+<tr><td class="ctr">27</td><td><b>Yuni Astuti</b> <span class="rm">RM 1023</span></td><td>Umum</td><td class="num">35.000</td><td class="num">-</td><td class="num">-</td><td>-</td></tr>
+<tr><td class="ctr">28</td><td><b>Yusuf Maulana</b> <span class="rm">RM 1024</span></td><td>Bedah</td><td class="num">-</td><td class="num">430.000</td><td class="num"><span class="qris">200.000</span></td><td>Tind 320rb · Lab 110rb</td></tr>
+<tr><td class="ctr">29</td><td><b>Zahra Nabila</b> <span class="rm">RM 1025</span></td><td>Anak</td><td class="num">-</td><td class="num">65.000</td><td class="num"><span class="qris">65.000</span></td><td>Tind 65rb</td></tr>
+<tr><td class="ctr">30</td><td><b>Agus Salim</b> <span class="rm">RM 1026</span></td><td>Umum</td><td class="num">50.000</td><td class="num">100.000</td><td class="num">-</td><td>Tind 45rb · Lab 55rb</td></tr>
+    </tbody>
+  </table>
+  <div class="foot">
+    <b>Total:</b> Apt <b>920.000</b> | Pelkes <b>5.180.000</b> | QRIS <b><span class="qris">1.720.000</span></b><br>
+    <b>Per kategori:</b> Tind 3.070.000 · Lab 1.000.000 · Rad 1.110.000 (= Total Pelkes) &nbsp; <b>Tunai disetor</b> = Apt + Pelkes - QRIS = <b>4.380.000</b>
+  </div>
+  <div class="rekon">
+    <b>Rekonsiliasi:</b> Uang Riil (di luar modal) <b>4.375.000</b> | Modal <b>200.000</b> | Selisih <b>-5.000</b> | Status <b>Selisih</b><br>
+    Keterangan: Kurang 5.000 saat hitung ulang, pecahan 5rb tidak ditemukan, dicatat penyerah. (Wajib diisi karena selisih bukan 0.)
+  </div>
+  <div class="sign">
+    <div><div class="line"></div>Penyerah - Sari</div>
+    <div><div class="line"></div>Penerima - Dedi</div>
+  </div>
+</div>
+</body>
+</html>
