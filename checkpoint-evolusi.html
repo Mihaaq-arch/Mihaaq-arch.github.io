@@ -1,0 +1,35 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint Evolusi - bukti terkecil</title>
+<style>body{margin:0;background:#0b0d18;color:#e8eaf6;font-family:system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px}h1{font-size:20px;letter-spacing:.04em}.sub{color:#9aa3c7;font-size:14px}canvas{width:100%;background:linear-gradient(#1b2347,#0e2a24);border:1px solid #39406e;border-radius:14px}button{background:#5b5bd6;color:white;border:0;border-radius:999px;padding:10px 18px;margin:14px 8px 0 0;cursor:pointer}button.alt{background:#232847}.row{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-family:ui-monospace,monospace;font-size:13px;color:#c6cbf0}.log{white-space:pre-line;color:#9aa3c7;font-size:14px;margin-top:14px;min-height:66px}</style></head>
+<body><main><h1>CHECKPOINT EVOLUSI</h1><p class="sub">Bukti terkecil saja: satu garis keturunan, empat musim, trait diwariskan atau hilang. Bukan komitmen proyek.</p>
+<canvas id="c" width="720" height="360"></canvas>
+<div><button id="season">Lewati satu musim</button><button id="risk" class="alt">Ambil trigger berisiko</button><button id="reset" class="alt">Ulang garis keturunan</button></div>
+<div class="row" id="stats"></div><div class="log" id="log"></div></main>
+<script>
+const seasons=["Semi","Panas","Gugur","Dingin"],traits=["sayap","tanduk","ekor panjang","sisik","kaki kuat"];
+let gen,season,own,risk,log;
+function reset(){gen=1;season=0;own=new Set(["kaki kuat"]);risk=false;log=["Generasi 1 lahir."];draw()}
+function path(){if(own.has("sayap")&&own.has("sisik")&&risk)return"Naga tersembunyi";if(own.has("sayap")&&own.has("kaki kuat"))return"arah Griffin";return"belum terbentuk"}
+function draw(){const x=document.getElementById("c").getContext("2d");x.clearRect(0,0,720,360);
+x.fillStyle="#f5d67b";x.beginPath();x.arc(630,62,28,0,7);x.fill();x.fillStyle="#173d2c";x.fillRect(0,292,720,68);
+x.strokeStyle="#8fe3b0";for(let i=0;i<28;i++){x.beginPath();x.moveTo(i*27,292);x.lineTo(i*27+8,268-(i%4)*6);x.stroke()}
+const cx=360,cy=238;x.lineCap="round";
+if(own.has("ekor panjang")){x.strokeStyle="#b7a6ff";x.lineWidth=13;x.beginPath();x.moveTo(cx-58,cy+12);x.quadraticCurveTo(cx-150,cy-28,cx-178,cy-86);x.stroke()}
+if(own.has("sayap")){x.fillStyle="rgba(160,190,255,.82)";for(const s of[-1,1]){x.beginPath();x.moveTo(cx,cy-28);x.quadraticCurveTo(cx+s*118,cy-138,cx+s*178,cy-104);x.quadraticCurveTo(cx+s*104,cy-54,cx+s*54,cy-8);x.fill()}}
+x.fillStyle=own.has("sisik")?"#54b98a":"#d9c7a7";x.beginPath();x.ellipse(cx,cy,72,48,0,0,7);x.fill();
+x.beginPath();x.arc(cx+76,cy-38,34,0,7);x.fill();
+if(own.has("tanduk")){x.strokeStyle="#f2ead8";x.lineWidth=8;for(const s of[-1,1]){x.beginPath();x.moveTo(cx+66+s*12,cy-66);x.lineTo(cx+52+s*24,cy-112);x.stroke()}}
+x.strokeStyle="#d9c7a7";x.lineWidth=own.has("kaki kuat")?17:9;for(const dx of[-38,38]){x.beginPath();x.moveTo(cx+dx,cy+38);x.lineTo(cx+dx,cy+76);x.stroke()}
+x.fillStyle="#111";x.beginPath();x.arc(cx+88,cy-44,5,0,7);x.fill();
+document.getElementById("stats").innerHTML=`<span>GENERASI ${gen}</span><span>MUSIM ${seasons[season]}</span><span>TRAIT ${[...own].join(", ")||"tidak ada"}</span><span>JALUR ${path()}</span>`;
+document.getElementById("log").textContent=log.slice(-4).join("\n")}
+document.getElementById("season").onclick=()=>{season++;
+ if(season<4){log.push(`Musim ${seasons[season]} lewat.`)}
+ else{season=0;gen++;const next=new Set([...own].filter(()=>Math.random()<.72));
+  const fresh=traits.filter(t=>!next.has(t));if(fresh.length&&Math.random()<.8)next.add(fresh[Math.floor(Math.random()*fresh.length)]);
+  own=next;log.push(`Generasi ${gen}: trait tersisa ${[...own].join(", ")||"tidak ada"}.`)}
+ draw()};
+document.getElementById("risk").onclick=()=>{risk=true;if(Math.random()<.55){own.add("sayap");own.add("sisik");log.push("Trigger berisiko berhasil: sayap dan sisik muncul bersama.")}
+ else{own.delete("sayap");log.push("Trigger berisiko gagal: sayap hilang dari garis ini.")}draw()};
+document.getElementById("reset").onclick=reset;reset();
+</script></body></html>
