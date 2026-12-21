@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Repeated Reminder Is the Bug</title>
+<style>
+  :root{color-scheme:dark;--bg:#0b0d12;--panel:#12151d;--line:#262b38;--text:#e8eaf0;--muted:#9aa3b2;--indigo:#7c6cff;--ok:#3fb97f;--warn:#e5534b;--leave:#d8a13a}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:40px 20px 56px}
+  .label{font:600 11px ui-monospace,monospace;letter-spacing:.18em;color:var(--indigo);text-transform:uppercase}
+  h1{font-size:32px;line-height:1.15;margin:10px 0 8px}
+  p{color:var(--muted);margin:0 0 18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .dow{font:600 11px ui-monospace,monospace;color:var(--muted);text-align:center;padding:4px 0}
+  button.day{appearance:none;border:1px solid var(--line);background:#171b25;color:var(--text);border-radius:10px;padding:12px 0;font:600 15px ui-monospace,monospace;cursor:pointer}
+  button.day:hover{border-color:var(--indigo)}
+  button.day.present{border-color:var(--ok);color:var(--ok)}
+  button.day.leave{border-color:var(--leave);color:var(--leave)}
+  button.day.missing{border-color:var(--warn);color:var(--warn);background:rgba(229,83,75,.08)}
+  button.day.off{opacity:.35;cursor:default}
+  button.day.ahead{opacity:.45}
+  .recap{display:flex;gap:24px;flex-wrap:wrap;font-family:ui-monospace,monospace;font-size:14px}
+  .recap b{display:block;font-size:26px}
+  #voice{border-left:3px solid var(--warn);padding:10px 14px;background:rgba(229,83,75,.07);border-radius:0 10px 10px 0}
+  #voice.quiet{border-color:var(--ok);background:rgba(63,185,127,.07);color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+  .aksi{background:var(--indigo);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <div class="label">Smallest experiment · Informatics and Playful Thinking</div>
+  <h1>The repeated reminder is the bug.</h1>
+  <p>Why is everyone reminded to submit attendance at the end of every month, when the days were already recorded one by one? Here attendance is recorded once, when it happens. Nobody compiles the month-end recap. It is simply read.</p>
+
+  <div class="panel">
+    <div class="label" style="margin-bottom:12px">December 2026 · click a workday to change its record</div>
+    <div class="grid" id="calendar"></div>
+    <p class="small" style="margin:14px 0 0">Green present, amber leave, red missing. Clicking cycles: missing, present, leave. Weekends are off and not counted.</p>
+  </div>
+
+  <div class="panel">
+    <div class="label" style="margin-bottom:12px">Recap, counted by itself</div>
+    <div class="recap">
+      <span><b id="nPresent">0</b>present</span>
+      <span><b id="nLeave">0</b>leave</span>
+      <span><b id="nMissing">0</b>missing</span>
+    </div>
+    <div id="voice" style="margin-top:16px"></div>
+  </div>
+
+  <p>The best system is unfelt while it works, and clearly audible when it breaks. As long as no day is missing, this page stays quiet. One missing day, and it speaks up naming that day. Try filling in the 16th.</p>
+  <p class="small">The fragile part [playful hypothesis]: this assumes the daily record exists and is honest. If the daily record itself has holes, automatic recaps only tidy those holes faster. The unanswered question stands: who is attendance proof for?</p>
+  <button class="aksi" id="replay">Replay the example</button>
+</main>
+<script>
+const TODAY = 20, OFFSET = 2; // 1 Dec 2026 is a Tuesday, Monday column = 0
+let record = {};
+function example(){
+  record = {};
+  for(let d=1; d<19; d++){
+    const dow = (OFFSET + d - 1) % 7;
+    if(dow < 5) record[d] = 'present';
+  }
+  record[17] = 'leave';
+  delete record[16];
+}
+function draw(){
+  const k = document.getElementById('calendar');
+  k.innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(h=>`<div class="dow">${h}</div>`).join('');
+  for(let i=0;i<OFFSET;i++) k.innerHTML += '<div></div>';
+  let present=0, leave=0, missing=[];
+  for(let d=1; d<=31; d++){
+    const dow = (OFFSET + d - 1) % 7, off = dow >= 5;
+    const s = record[d] || (off ? 'off' : (d < TODAY ? 'missing' : 'ahead'));
+    if(s==='present') present++; if(s==='leave') leave++; if(s==='missing') missing.push(d);
+    const b = document.createElement('button');
+    b.className = 'day ' + s; b.textContent = d; b.disabled = off;
+    b.title = off ? 'off' : s;
+    b.onclick = () => {
+      const order = ['missing','present','leave'];
+      record[d] = order[(order.indexOf(record[d]||'missing')+1)%3];
+      if(record[d]==='missing') delete record[d];
+      draw();
+    };
+    k.appendChild(b);
+  }
+  nPresent.textContent = present; nLeave.textContent = leave; nMissing.textContent = missing.length;
+  const voice = document.getElementById('voice');
+  if(missing.length){
+    voice.className = '';
+    voice.textContent = 'Something is broken: the ' + missing.join(', ') + ' is not recorded yet. Only this needs a reminder, not the whole attendance.';
+  } else {
+    voice.className = 'quiet';
+    voice.textContent = 'Nothing needs reminding. The recap is done before the month ends.';
+  }
+}
+document.getElementById('replay').onclick = () => { example(); draw(); };
+example(); draw();
+</script>
+</body>
+</html>

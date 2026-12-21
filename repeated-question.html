@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Repeated Question Is the Bug</title>
+<style>
+  :root{color-scheme:dark;--bg:#0b0d12;--panel:#12151d;--line:#262b38;--text:#e8eaf0;--muted:#9aa3b2;--indigo:#7c6cff;--ok:#3fb97f;--warn:#e5534b;--amber:#d8a13a}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:40px 20px 56px}
+  .label{font:600 11px ui-monospace,monospace;letter-spacing:.18em;color:var(--indigo);text-transform:uppercase}
+  h1{font-size:32px;line-height:1.15;margin:10px 0 8px}
+  p{color:var(--muted);margin:0 0 18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+  .chat{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto}
+  .msg{max-width:80%;padding:8px 12px;border-radius:12px;background:#171b25;border:1px solid var(--line);font-size:14px}
+  .msg b{color:var(--indigo);font-family:ui-monospace,monospace;font-size:12px;display:block}
+  .msg.sys{align-self:flex-end;border-color:var(--ok);color:var(--ok)}
+  .msg.sys b{color:var(--ok)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .aksi{background:var(--indigo);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer}
+  .aksi.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .aksi:disabled{opacity:.4;cursor:default}
+  .counts{display:flex;gap:24px;flex-wrap:wrap;font-family:ui-monospace,monospace;font-size:14px}
+  .counts b{display:block;font-size:26px}
+  .pin{border:1px solid var(--indigo);border-radius:10px;padding:12px 14px;font-family:ui-monospace,monospace;font-size:14px;display:none}
+  .pin.on{display:block}
+  #voice{border-left:3px solid var(--warn);padding:10px 14px;background:rgba(229,83,75,.07);border-radius:0 10px 10px 0;margin-top:16px}
+  #voice.quiet{border-color:var(--ok);background:rgba(63,185,127,.07);color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="label">Smallest experiment · Informatics and Playful Thinking</div>
+  <h1>The repeated question is the bug.</h1>
+  <p>Every class group chat has it: "when is the deadline?" asked again and again, answered again and again, buried again and again. The information already exists. It is just recorded in the worst possible place, a scrolling chat.</p>
+
+  <div class="panel">
+    <div class="label" style="margin-bottom:12px">Class group chat · press ask, watch what repeats</div>
+    <div class="chat" id="chat"></div>
+    <div class="row">
+      <button class="aksi" id="ask">Someone asks again</button>
+      <button class="aksi ghost" id="record">Record it once, pin it</button>
+    </div>
+    <div class="pin" id="pin" style="margin-top:14px">PINNED · Essay draft: Friday 23:59 · Lab report: Monday 08:00 · Quiz: not recorded yet</div>
+  </div>
+
+  <div class="panel">
+    <div class="label" style="margin-bottom:12px">What it costs</div>
+    <div class="counts">
+      <span><b id="nAsk">0</b>times asked</span>
+      <span><b id="nHuman">0</b>human interruptions</span>
+      <span><b id="nAuto">0</b>answered by the record</span>
+    </div>
+    <div id="voice"></div>
+  </div>
+
+  <p>The best system is unfelt while it works, and clearly audible when it breaks. Once the deadline is recorded once, nobody has to answer the same question twice. The system only speaks up about the one thing that is actually missing: the quiz has no date yet. Click "Record it once", then keep asking.</p>
+  <p class="small">The fragile part [playful hypothesis]: this assumes someone records the deadline once, correctly, when it is announced. If that one recording is wrong or never happens, the pinned answer just repeats the mistake faster. And the unanswered question stands: if the work itself is visible, who is the deadline proof for?</p>
+  <button class="aksi ghost" id="reset">Replay the example</button>
+</main>
+<script>
+const names = ['Ana','Ben','Cleo','Dan','Eli','Fay','Gus','Hana'];
+const asks = ['when is the essay deadline?','deadline for the essay??','sorry, essay due when?','is the essay Friday or Monday?','essay deadline, anyone?'];
+let asked = 0, human = 0, auto = 0, recorded = false, i = 0;
+const chat = document.getElementById('chat');
+function add(name, text, sys){
+  const d = document.createElement('div');
+  d.className = 'msg' + (sys ? ' sys' : '');
+  d.innerHTML = '<b></b><span></span>';
+  d.querySelector('b').textContent = name;
+  d.querySelector('span').textContent = text;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+function render(){
+  nAsk.textContent = asked; nHuman.textContent = human; nAuto.textContent = auto;
+  const v = document.getElementById('voice');
+  if(!recorded){
+    v.className = '';
+    v.textContent = 'Nothing is recorded, so every answer depends on whoever happens to be awake. The reminder repeats because the process is manual.';
+  } else {
+    v.className = '';
+    v.textContent = 'One thing is actually broken: the quiz date was never recorded. That is the only reminder worth sending.';
+  }
+}
+document.getElementById('ask').onclick = () => {
+  asked++;
+  add(names[i % names.length], asks[i % asks.length]);
+  i++;
+  if(recorded){
+    auto++;
+    add('pinned record', 'Essay draft: Friday 23:59. Lab report: Monday 08:00.', true);
+  } else {
+    human++;
+    add(names[i % names.length], 'Friday 23:59, it was announced Tuesday');
+    i++;
+  }
+  render();
+};
+document.getElementById('record').onclick = (e) => {
+  recorded = true;
+  document.getElementById('pin').classList.add('on');
+  e.target.disabled = true;
+  add('pinned record', 'Recorded once. Ask as often as you like now.', true);
+  render();
+};
+document.getElementById('reset').onclick = () => {
+  asked = human = auto = i = 0; recorded = false;
+  chat.innerHTML = '';
+  document.getElementById('pin').classList.remove('on');
+  document.getElementById('record').disabled = false;
+  seed();
+};
+function seed(){
+  add('Ana', 'when is the essay deadline?');
+  add('Ben', 'Friday 23:59');
+  add('Cleo', 'wait, essay or lab report?');
+  asked = 2; human = 1; i = 2;
+  render();
+}
+seed();
+</script>
+</body>
+</html>
