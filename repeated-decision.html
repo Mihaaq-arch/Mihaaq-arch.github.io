@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Repeated Decision Is the Bug</title>
+<style>body{margin:0;background:#0b0d14;color:#e6e8f0;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:40px 20px}h1{font-size:32px;line-height:1.15}.tag{font:12px monospace;letter-spacing:.15em;color:#a5b4fc;text-transform:uppercase}.card{background:#141826;border:1px solid #262c44;border-radius:14px;padding:18px;margin:16px 0}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #262c44;text-align:left}.unknown{color:#fbbf24;font-weight:700}.known{color:#6ee7b7}button{background:#6366f1;color:white;border:0;border-radius:999px;padding:10px 16px;margin:6px 6px 0 0;cursor:pointer}button.alt{background:#262c44}small{color:#9aa3b8}</style></head>
+<body><main><p class="tag">Smallest experiment</p><h1>The Repeated Decision Is the Bug</h1>
+<p>If the same unknown row needs the same human decision every month, the system forgot. Teach it once. Next month, it should already know.</p>
+<div class="card"><strong id="month">Month 1</strong><table><thead><tr><th>Row</th><th>Key</th><th>Goes to</th></tr></thead><tbody id="rows"></tbody></table>
+<button id="teach">Teach: night lab goes to Laboratory</button><button id="next" class="alt">Load next month</button><button id="reset" class="alt">Reset</button>
+<p><small id="note">One row is still UNKNOWN. The decision exists in a person, not in the system.</small></p></div>
+<p><small>Generic dummy rows. This proves the mechanic only: a decision recorded once can classify the same key later, while new keys stay visibly UNKNOWN instead of being guessed.</small></p>
+</main><script>
+const decisions=new Map([["day clinic","Clinic"]]);
+let month=1;
+const data={1:[["A-101","day clinic"],["A-102","night lab"],["A-103","day clinic"]],2:[["B-201","night lab"],["B-202","day clinic"],["B-203","mobile unit"]]};
+function render(){document.getElementById("month").textContent="Month "+month;
+document.getElementById("rows").innerHTML=data[month].map(r=>{const v=decisions.get(r[1]);return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td class='"+(v?"known":"unknown")+"'>"+(v||"UNKNOWN")+"</td></tr>"}).join("");}
+document.getElementById("teach").onclick=()=>{decisions.set("night lab","Laboratory");render();document.getElementById("note").textContent="Taught once. Load next month: the same key classifies itself. A truly new key still shows UNKNOWN.";};
+document.getElementById("next").onclick=()=>{month=2;render();};
+document.getElementById("reset").onclick=()=>{decisions.delete("night lab");month=1;render();document.getElementById("note").textContent="One row is still UNKNOWN. The decision exists in a person, not in the system.";};
+render();
+</script></body></html>
