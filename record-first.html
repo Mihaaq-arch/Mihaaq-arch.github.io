@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Record First, Tidy Later</title>
+<style>body{margin:0;background:#0b0d14;color:#e6e8f0;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:40px 20px}h1{font-size:32px;line-height:1.15}.tag{font:12px monospace;letter-spacing:.15em;color:#a5b4fc;text-transform:uppercase}.card{background:#141826;border:1px solid #262c44;border-radius:14px;padding:18px;margin:16px 0}ul{margin:8px 0;padding-left:20px}li{padding:4px 0;border-bottom:1px solid #262c44}.dim{color:#9aa3b8}input{background:#0b0d14;color:#e6e8f0;border:1px solid #262c44;border-radius:10px;padding:10px 12px;width:min(420px,90%)}button{background:#6366f1;color:white;border:0;border-radius:999px;padding:10px 16px;margin:6px 6px 0 0;cursor:pointer}button.alt{background:#262c44}small{color:#9aa3b8}mark{background:#6366f1;color:white;border-radius:3px;padding:0 2px}</style></head>
+<body><main><p class="tag">Smallest experiment</p><h1>Record First, Tidy Later</h1>
+<p>Search no longer needs tidying first. Dump the note raw, with no folder and no tag. The structure is built later, at search time, only for the question actually asked.</p>
+<div class="card"><strong>The pile, exactly as recorded</strong>
+<ul id="pile"></ul>
+<p><small id="count"></small></p>
+<input id="new" placeholder="Add one raw note, untidied, e.g. dues from Ana 50">
+<button id="add">Record it raw</button></div>
+<div class="card"><strong>Ask later</strong>
+<p><input id="q" placeholder="Search the pile, e.g. dues"></p>
+<button data-q="dues">Who paid dues?</button><button data-q="deadline" class="alt">What is due?</button><button data-q="absent" class="alt">Who was absent?</button><button id="clear" class="alt">Clear</button>
+<ul id="hits"></ul>
+<p><small id="note">Nothing above was sorted, tagged, or filed. Try a search: only the matching lines surface.</small></p></div>
+<p><small>Generic dummy notes. This proves the mechanic only: a raw record stays findable, and tidying happens at search time instead of at recording time.</small></p>
+</main><script>
+const seed=["dues from Bima 50, cash","deadline math worksheet Friday","absent Rani, sick note","dues from Citra 50, transfer","schedule moved, class starts 08.00","absent Dodi, no note yet","deadline history essay Monday","dues from Eka 25, half"];
+let pile=seed.slice();
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderPile(){document.getElementById("pile").innerHTML=pile.map(n=>"<li>"+esc(n)+"</li>").join("");
+document.getElementById("count").textContent=pile.length+" records kept. Tidying done so far: 0.";}
+function search(q){q=q.trim().toLowerCase();const hits=q?pile.filter(n=>n.toLowerCase().includes(q)):[];
+document.getElementById("hits").innerHTML=hits.map(n=>"<li>"+esc(n).replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")+"</li>").join("");
+document.getElementById("note").textContent=q?(hits.length?hits.length+" of "+pile.length+" lines surfaced. The pile itself was never tidied.":"No line matches. Nothing was guessed or invented."):"Nothing above was sorted, tagged, or filed. Try a search: only the matching lines surface.";}
+document.getElementById("add").onclick=()=>{const v=document.getElementById("new").value.trim();if(!v)return;pile.push(v);document.getElementById("new").value="";renderPile();search(document.getElementById("q").value);};
+document.getElementById("q").oninput=e=>search(e.target.value);
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{document.getElementById("q").value=b.dataset.q;search(b.dataset.q);});
+document.getElementById("clear").onclick=()=>{document.getElementById("q").value="";search("");};
+renderPile();
+</script></body></html>
